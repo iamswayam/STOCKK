@@ -94,6 +94,8 @@ the temporary import and reran the command: all 11 contracts passed.
   fundamentals passed once; configured RSS smoke skipped because the approved feed list is empty.
 - `uv run --project backend pre-commit run --files $files` from the repository root, with `$files`
   set to changed and untracked paths — passed Ruff, format, end-of-file, whitespace, and TOML hooks.
+- `uv run --project backend python scripts/hooks/check_commit_message.py --range origin/main..HEAD`
+  — passed the branch commit-message and authorship policy.
 - Markdown audit — 128 repository Markdown files checked; all internal links resolve and fences
   and whitespace are clean. All 19 feature pages are indexed and at most 40 lines; all release
   bullets link to feature pages.
@@ -110,8 +112,7 @@ the temporary import and reran the command: all 11 contracts passed.
 
 - Configure a default RSS feed only after the publisher's current terms explicitly permit automated
   retrieval.
-- Complete the commit-message range check, push, open the S5 pull request, and watch its CI before
-  considering the stage merged.
+- Push, open the S5 pull request, and watch its CI before considering the stage merged.
 
 ## Next stage start here
 
