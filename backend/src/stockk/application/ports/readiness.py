@@ -2,6 +2,7 @@ from typing import Protocol
 
 
 class ReadinessProbe(Protocol):
-    name: str
+    @property
+    def name(self) -> str: ...
 
     async def check(self) -> None: ...
