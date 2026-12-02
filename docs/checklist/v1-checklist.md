@@ -34,10 +34,11 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## S4 — Market data
 
-- [ ] S4.1 Define the application-owned market data port - _not started_
-- [ ] S4.2 Implement one market data adapter and normalization - _not started_
-- [ ] S4.3 Add cache and throttle behavior with expiry tests - _not started_
-- [ ] S4.4 Record the market data module LLD and stack entry - _not started_
+- [x] S4.1 Define the application-owned provider port and sourced provenance - _done, 2026-12-03_
+- [x] S4.2 Add Yahoo quote and inclusive daily-history adapter behind throttling and normalization - _done, 2026-12-03_
+- [x] S4.3 Add SQLite TTL cache, stale-if-error, and cache readiness - _done, 2026-12-03_
+- [x] S4.4 Add quote/history endpoints and offline tests for provider, cache, throttle, and error mapping - _done, 2026-12-03_
+- [x] S4.5 Document settings, provider limitations, market-data LLD, ADR, and stack entries - _done, 2026-12-03_
 
 ## S5 — Fundamentals and news
 

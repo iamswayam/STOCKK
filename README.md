@@ -13,7 +13,7 @@
 
 ## Why STOCKK
 
-STOCKK is an agentic research platform for Indian equities. It is designed to combine market information, company fundamentals, and news into clear research with traceable evidence. The current backend is a starter API with a health check; research capabilities are planned.
+STOCKK is an agentic research platform for Indian equities. It is designed to combine market information, company fundamentals, and news into clear research with traceable evidence. The backend currently provides read-only quote and daily-history routes; Yahoo Finance access is unofficial and may be incomplete, rate-limited, or unavailable.
 
 ## Design principles
 
@@ -74,7 +74,7 @@ uv run uvicorn stockk.main:app --reload
 uv run pytest
 ```
 
-The API currently exposes `GET /health`. Research endpoints are not implemented yet.
+The API exposes `GET /health`, `GET /ready`, and read-only `/api/v1/instruments/{exchange}/{symbol}/quote` and `/history` routes. Research endpoints are not implemented yet.
 
 ## Contributing workflow
 
