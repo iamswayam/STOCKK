@@ -39,6 +39,8 @@ class YahooGateway(Protocol):
 
     def fetch_history(self, symbol: str, start: date, end_exclusive: date) -> list[PlainRow]: ...
 
+    def fetch_fundamentals(self, symbol: str) -> PlainRow: ...
+
 
 def _plain_rows(frame: _Frame) -> list[PlainRow]:
     required = ("Open", "High", "Low", "Close", "Volume")
@@ -122,3 +124,15 @@ class YahooFinanceGateway:
                 raise translated from exc
             raise
         return _plain_rows(frame)
+
+    def fetch_fundamentals(self, symbol: str) -> PlainRow:
+        try:
+            info = yf.Ticker(symbol).info
+        except Exception as exc:
+            translated = _translate_yahoo_error(exc)
+            if translated is not exc:
+                raise translated from exc
+            raise
+        if not isinstance(info, dict):
+            return {}
+        return dict(info)
