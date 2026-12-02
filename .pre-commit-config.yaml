@@ -3,7 +3,10 @@ repos:
     rev: v0.17.6
     hooks:
       - id: ruff
-        args: [--config=backend/pyproject.toml, --fix]
+        args:
+          - --config=backend/pyproject.toml
+          - "--config=src=['backend/src']"
+          - --fix
       - id: ruff-format
         args: [--config=backend/pyproject.toml]
   - repo: https://github.com/pre-commit/pre-commit-hooks
