@@ -96,6 +96,9 @@ the temporary import and reran the command: all 11 contracts passed.
   set to changed and untracked paths — passed Ruff, format, end-of-file, whitespace, and TOML hooks.
 - `uv run --project backend python scripts/hooks/check_commit_message.py --range origin/main..HEAD`
   — passed the branch commit-message and authorship policy.
+- `gh run watch 46999116185 --exit-status` — PR #5 CI passed: lint, architecture, commit-policy,
+  tests, types, and the aggregate gate. GitHub emitted Node.js 20 deprecation warnings for
+  `actions/checkout@v4` and `astral-sh/setup-uv@v6`; no job failed.
 - Markdown audit — 128 repository Markdown files checked; all internal links resolve and fences
   and whitespace are clean. All 19 feature pages are indexed and at most 40 lines; all release
   bullets link to feature pages.
@@ -112,7 +115,7 @@ the temporary import and reran the command: all 11 contracts passed.
 
 - Configure a default RSS feed only after the publisher's current terms explicitly permit automated
   retrieval.
-- Push, open the S5 pull request, and watch its CI before considering the stage merged.
+- PR #5 is open and its CI is green; maintainer review and merge remain.
 
 ## Next stage start here
 

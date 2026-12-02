@@ -4,8 +4,8 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S5 is implemented on `feat/s5-fundamentals-news`; local verification passed and the branch is being
-prepared for PR review. S4 is merged as PR #4.
+S5 is implemented on `feat/s5-fundamentals-news`; PR #5 is open and CI is green, awaiting maintainer
+review and merge. S4 is merged as PR #4.
 
 ## Architecture in 5 lines
 - Domain is immutable, framework-independent Python and imports no third-party packages.
