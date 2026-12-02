@@ -4,7 +4,7 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S4 is implemented on `feat/s4-market-data`; offline gates pass. Its one live run failed pre-fix; the compatibility fix is not live-retested. S3 is merged.
+S4 is implemented on `feat/s4-market-data`; [PR #4](https://github.com/iamswayam/STOCKK/pull/4) is open. Offline gates pass. Its one live run failed pre-fix; the compatibility fix is not live-retested. S3 is merged.
 
 ## Architecture in 5 lines
 - Domain is immutable, framework-independent Python and imports no third-party packages.
