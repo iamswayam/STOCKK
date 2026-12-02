@@ -1,0 +1,74 @@
+# V1 Delivery Checklist
+
+Complete only the current stage. Each task should be evidenced in its pull request and context log.
+
+## S0 — Foundation
+
+- [x] S0.1 Establish repository governance and pull request guidance - _done, 2026-12-02_
+- [x] S0.2 Create the documentation and architecture skeleton - _done, 2026-12-02_
+- [x] S0.3 Record clean-architecture and workflow decisions - _done, 2026-12-02_
+- [x] S0.4 Establish the context-window snapshot and append-only stage log - _done, 2026-12-02_
+- [x] S0.5 Replace the root README with the project entry point and staged roadmap - _done, 2026-12-02_
+
+## S1 — Architecture skeleton, tooling, and CI
+
+- [ ] S1.1 Add the clean-architecture package skeleton and module LLD - _not started_
+- [ ] S1.2 Configure uv, Ruff, strict mypy, and pytest - _not started_
+- [ ] S1.3 Add import-linter contracts and pre-commit hooks - _not started_
+- [ ] S1.4 Add GitHub Actions CI for lint, types, tests, and architecture contracts - _not started_
+
+## S2 — Core
+
+- [ ] S2.1 Add typed application configuration and environment validation - _not started_
+- [ ] S2.2 Establish structured logging and error types - _not started_
+- [ ] S2.3 Add request-ID propagation and readiness checks - _not started_
+- [ ] S2.4 Document and test core module contracts - _not started_
+
+## S3 — Domain model
+
+- [ ] S3.1 Define Instrument and Quote with validated invariants - _not started_
+- [ ] S3.2 Define Fundamentals and NewsItem source-aware models - _not started_
+- [ ] S3.3 Define Evidence provenance and citation contracts - _not started_
+- [ ] S3.4 Define ResearchReport and domain tests - _not started_
+
+## S4 — Market data
+
+- [ ] S4.1 Define the application-owned market data port - _not started_
+- [ ] S4.2 Implement one market data adapter and normalization - _not started_
+- [ ] S4.3 Add cache behavior and expiry tests - _not started_
+- [ ] S4.4 Record the market data module LLD and stack entry - _not started_
+
+## S5 — Fundamentals and news
+
+- [ ] S5.1 Define source ports for fundamentals and news - _not started_
+- [ ] S5.2 Implement fundamentals and news adapters - _not started_
+- [ ] S5.3 Normalize source metadata into evidence - _not started_
+- [ ] S5.4 Test adapter failures and provenance preservation - _not started_
+
+## S6 — LLM boundary
+
+- [ ] S6.1 Define the application-owned LLM port - _not started_
+- [ ] S6.2 Add request tracing and safe provider configuration - _not started_
+- [ ] S6.3 Implement a deterministic fake LLM for tests - _not started_
+- [ ] S6.4 Document the LLM adapter and stack choices - _not started_
+
+## S7 — First research agent
+
+- [ ] S7.1 Build a bounded LangGraph research workflow - _not started_
+- [ ] S7.2 Require evidence references for report claims - _not started_
+- [ ] S7.3 Test grounded answers and insufficient-evidence behavior - _not started_
+- [ ] S7.4 Document the agent state and workflow LLD - _not started_
+
+## S8 — Multi-agent supervisor
+
+- [ ] S8.1 Define supervisor state and agent delegation contracts - _not started_
+- [ ] S8.2 Route research tasks through bounded specialist agents - _not started_
+- [ ] S8.3 Add supervision limits and failure-path tests - _not started_
+- [ ] S8.4 Document routing and evidence aggregation - _not started_
+
+## S9 — Persistence and portfolio context
+
+- [ ] S9.1 Define persistence ports and research-history models - _not started_
+- [ ] S9.2 Persist reports with evidence provenance - _not started_
+- [ ] S9.3 Add user-provided portfolio context without broker execution - _not started_
+- [ ] S9.4 Test access boundaries, migrations, and persistence behavior - _not started_

@@ -1,180 +1,89 @@
+<div align="center">
+
 # STOCKK
 
 **Evidence-driven intelligence for the Indian equity markets.**
 
-STOCKK is an agentic AI platform for Indian stock market research and decision support. It is being developed to bring market data, financial fundamentals, technical signals, news, and portfolio context into a unified analytical workflow.
+[![CI](https://github.com/iamswayam/STOCKK/actions/workflows/ci.yml/badge.svg)](https://github.com/iamswayam/STOCKK/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-lightgrey.svg)](docs/checklist/v1-checklist.md)
 
-The objective is not to build another stock chatbot. STOCKK is designed around structured market data, verifiable evidence, contextual reasoning, and controlled execution.
+</div>
 
-> Research with evidence. Reason with context. Execute with control.
+## Why STOCKK
 
-## Project Status
+STOCKK is an agentic research platform for Indian equities. It is designed to combine market information, company fundamentals, and news into clear research with traceable evidence. The current backend is a starter API with a health check; research capabilities are planned.
 
-**Early development — backend foundation**
+## Design principles
 
-The initial backend foundation is in place. The project is currently focused on establishing the application structure, configuration, API layer, and integration boundaries before expanding into market intelligence and agent workflows.
+- **Evidence-first:** Research claims must point to verifiable sources.
+- **Clear boundaries:** Domain and application rules stay independent of frameworks.
+- **Framework-agnostic core:** Providers and orchestration remain behind defined boundaries.
+- **Controlled execution:** V1 is research-only; no real order execution.
 
-| Area | Status |
+## Architecture
+
+```mermaid
+flowchart LR
+    Interfaces[Interfaces] --> Application[Application]
+    Agents[Agents] --> Application
+    Application --> Domain[Domain]
+    Infrastructure[Infrastructure] -. implements application ports .-> Application
+    Bootstrap[Bootstrap] -. wires all components .-> Interfaces
+    Bootstrap -. wires all components .-> Agents
+    Bootstrap -. wires all components .-> Infrastructure
+    Bootstrap -. wires all components .-> Application
+```
+
+## Repository map
+
+| Path | Purpose |
 |---|---|
-| Python backend foundation | Implemented |
-| FastAPI application | Implemented |
-| Health endpoint | Implemented |
-| Dependency and environment management | Configured |
-| Linting, formatting and static type checking | Configured |
-| Automated testing infrastructure | Configured |
-| LLM provider integration | Planned |
-| Market data integrations | Planned |
-| Agent orchestration | Planned |
-| Fundamental and technical analysis | Planned |
-| Portfolio intelligence | Planned |
-| Broker integration and execution controls | Planned |
+| [`backend/`](backend/README.md) | Python API and environment configuration |
+| [`context-window/`](context-window/README.md) | Current stage snapshot and append-only handoff logs |
+| [`docs/architecture/`](docs/architecture/README.md) | High-level design, LLD index, and ADRs |
+| [`docs/checklist/`](docs/checklist/README.md) | Stage-by-stage v1 delivery scope |
+| [`docs/stack/`](docs/stack/README.md) | Technology choices and adoption status |
+| [`docs/engineering/`](docs/engineering/README.md) | Engineering and contribution workflow |
 
-## Engineering Stack
+## Roadmap
 
-| Component | Technology | Responsibility |
-|---|---|---|
-| Backend API | FastAPI | Application and API layer |
-| Runtime | Python 3.12 | Core application runtime |
-| Agent orchestration | LangGraph | Stateful agent workflows |
-| LLM integration | LangChain | Provider abstraction and model integration |
-| Primary LLM | Google Gemini | Language reasoning |
-| Fallback LLM | Groq | Secondary model provider |
-| Market calculations | Pandas, NumPy | Data processing and quantitative operations |
-| Validation | Pydantic | Typed configuration and data validation |
-| Database | PostgreSQL | Persistent application data |
-| ORM | SQLAlchemy | Database interaction |
-| Database driver | Psycopg | PostgreSQL connectivity |
-| Broker integration | Kotak Neo SDK | Planned broker connectivity |
-| HTTP client | HTTPX | External service communication |
-| Package management | uv | Dependency and environment management |
-| Quality | Ruff, Pyright, Pytest | Linting, formatting, static analysis and testing |
+See the [v1 checklist](docs/checklist/v1-checklist.md) for tasks and completion status.
 
-## Architecture Direction
+| Stage | Focus |
+|---|---|
+| S0 | Foundation and governance |
+| S1 | Architecture skeleton, tooling, and CI |
+| S2 | Core configuration, logging, errors, request IDs, and readiness |
+| S3 | Domain models and evidence |
+| S4 | Market data port, adapter, and cache |
+| S5 | Fundamentals and news adapters |
+| S6 | LLM port, tracing, and fake LLM |
+| S7 | Evidence-citing research agent |
+| S8 | Multi-agent supervisor |
+| S9 | Persistence and portfolio context |
 
-STOCKK is being developed with clear boundaries between data acquisition, analytical processing, agent reasoning, and execution.
+## Quick start
 
-The intended architecture separates:
-
-- **Data layer** — market prices, financial statements, corporate announcements, news, and other relevant sources.
-- **Analysis layer** — fundamental metrics, technical indicators, financial calculations, and risk evaluation.
-- **Agent layer** — contextual reasoning, tool selection, and multi-step analytical workflows.
-- **Application layer** — API endpoints, configuration, persistence, and orchestration.
-- **Execution layer** — broker connectivity, order validation, risk controls, and user-authorized actions.
-
-The architecture will evolve incrementally. Components will be introduced when they solve a concrete requirement rather than adding infrastructure prematurely.
-
-## Core Engineering Principles
-
-- **Evidence-first analysis:** Analytical outputs should be traceable to their underlying data and sources.
-- **Deterministic calculations:** Financial calculations and quantitative indicators should be implemented and validated in application code, not delegated to language models.
-- **Controlled agent autonomy:** Agents may reason and invoke approved tools, but must operate within defined application boundaries.
-- **Provider isolation:** LLM and market-data providers should be replaceable without coupling the entire application to a single vendor.
-- **Typed interfaces:** External inputs, normalized data, and application boundaries should have explicit validation and contracts.
-- **Execution safety:** Live trading must be governed by independent risk checks and explicit user authorization. LLMs must not have unrestricted access to broker credentials or order execution.
-- **Incremental architecture:** Prefer modular, testable components over premature distributed systems or unnecessary abstractions.
-
-## Repository Structure
-
-```text
-STOCKK/
-├── backend/
-│   ├── src/
-│   │   └── stockk/
-│   │       ├── __init__.py
-│   │       └── main.py
-│   ├── .env.example
-│   ├── pyproject.toml
-│   ├── uv.lock
-│   └── README.md
-└── .gitignore
-```
-
-The backend follows a `src/` layout. Additional application modules and supporting infrastructure will be introduced as the system develops.
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12
-- [uv](https://docs.astral.sh/uv/)
-- Git
-
-### Setup
+From the repository root:
 
 ```bash
-git clone https://github.com/iamswayam/STOCKK.git
-cd STOCKK/backend
-
-uv sync
-```
-
-Create a local environment file:
-
-**Windows (Command Prompt):**
-
-```cmd
-copy .env.example .env
-```
-
-Configure the required environment variables in `.env` before enabling external integrations.
-
-### Run the API
-
-```bash
+cd backend
 uv run uvicorn stockk.main:app --reload
-```
-
-The development server starts at:
-
-```text
-http://127.0.0.1:8000
-```
-
-API documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-Health check:
-
-```text
-http://127.0.0.1:8000/health
-```
-
-## Development Checks
-
-Run from the `backend/` directory.
-
-```bash
-# Lint
-uv run ruff check .
-
-# Format
-uv run ruff format .
-
-# Static type checking
-uv run pyright
-
-# Tests
 uv run pytest
-
-# Test coverage
-uv run pytest --cov=stockk --cov-report=term-missing
 ```
 
-## Development Roadmap
+The API currently exposes `GET /health`. Research endpoints are not implemented yet.
 
-Development is organized around establishing reliable capabilities before introducing execution autonomy.
+## Contributing workflow
 
-1. **Backend foundation** — application configuration, API structure, logging, and error handling.
-2. **Market data layer** — provider interfaces, data normalization, instrument metadata, and historical market data.
-3. **Agent workflow** — LangGraph orchestration, tool contracts, state management, and LLM integration.
-4. **Analytical capabilities** — fundamental analysis, technical indicators, news context, and risk evaluation.
-5. **Portfolio intelligence** — holdings context, exposure analysis, and portfolio-level insights.
-6. **Broker integration** — authenticated connectivity, order lifecycle handling, and independent execution safeguards.
-7. **Controlled automation** — human-approved trading workflows and progressively more autonomous capabilities.
+Read [AGENTS.md](AGENTS.md), the [engineering workflow](docs/engineering/workflow.md), and the [current context](context-window/CURRENT.md) before starting.
+
+## Disclaimer
+
+For research and educational use only. STOCKK does not provide investment advice and is not SEBI-registered.
 
 ## License
 
-STOCKK is released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).

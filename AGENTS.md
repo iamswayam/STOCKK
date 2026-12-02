@@ -1,0 +1,36 @@
+# STOCKK Agent Instructions
+
+These are the canonical rules for every AI coder working in this repository.
+
+## Read order
+
+Read `AGENTS.md`, then `context-window/CURRENT.md`, then `docs/checklist/v1-checklist.md`, then the relevant low-level design (LLD) in `docs/architecture/lld/`.
+
+## Workflow
+
+1. Never commit directly to `main`. Use one branch per stage, named `feat/sN-<slug>`.
+2. Use Conventional Commits, small pull requests, and squash merges.
+3. Work only within the current stage's scope. Do not invent features. Ask in the pull request description when requirements are ambiguous.
+4. Do not add a top-level folder without an architecture decision record (ADR). Prefer subfolders over many files in one folder.
+5. Before finishing any stage:
+   - Tick and annotate `docs/checklist/v1-checklist.md`.
+   - Append a stage log in `context-window/log/`.
+   - Rewrite `context-window/CURRENT.md`.
+   - Update the `README.md` in every folder touched.
+   - Create or update `docs/stack/<technology>.md` for each technology introduced.
+   - Add or update the LLD for each module built.
+6. Every claim made by an agent must cite an evidence reference.
+
+## Architecture boundaries
+
+Dependencies point inward: `domain <- application <- agents/infrastructure/interfaces`; the bootstrap is the composition root and wires the system together.
+
+- `domain` and `application` must never import FastAPI, LangChain, or LangGraph.
+- LangGraph belongs only in `agents/`.
+- LangChain belongs only in `infrastructure/`.
+- Do not import across these forbidden boundaries.
+- Keep core domain and application modules framework-agnostic.
+
+## Quality
+
+Everything must be typed, tested, and linted. Do not claim a check passed unless it was run; include evidence in the pull request.
