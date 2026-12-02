@@ -4,13 +4,13 @@
 
 | Package | Responsibility | Current S1 contents |
 |---|---|---|
-| `stockk.domain` | Pure business concepts and invariants | Package marker and boundary README only |
-| `stockk.application` | Use cases and ports | Package marker and boundary README only |
+| `stockk.domain` | Pure business concepts, invariants, and domain errors | Error base and boundary README |
+| `stockk.application` | Use cases, ports, and application errors | Readiness port/use case and error types |
 | `stockk.agents` | Future workflow graphs, nodes, and prompts | Package marker and boundary README only |
 | `stockk.infrastructure` | Future data, LLM, and persistence adapters | Package marker and boundary README only |
 | `stockk.interfaces.api` | FastAPI delivery boundary | Router package and API README |
-| `stockk.core` | Future shared configuration, logging, and errors | Package marker and boundary README only |
-| `stockk.bootstrap` | Application composition | `create_app()` and router wiring |
+| `stockk.core` | Shared configuration, structured logging, and request context | Settings and logging helpers |
+| `stockk.bootstrap` | Application composition and technical wiring | Settings, logging, middleware, and router wiring |
 | `stockk.main` | ASGI entry point | Exposes `app = create_app()` |
 
 ## Import rules
@@ -21,11 +21,11 @@
 | Application | Domain and standard library | Frameworks, agents, infrastructure, interfaces, bootstrap, core |
 | Agents | Application, domain, and standard library | Infrastructure, interfaces, core, LangChain |
 | Infrastructure | Application, domain, and standard library | Agents and interfaces |
-| Interfaces | Application, domain, FastAPI, and standard library | Infrastructure and agents |
+| Interfaces | Application, domain, core, FastAPI, and standard library | Infrastructure and agents |
 | Bootstrap | All layers and runtime frameworks | Business logic |
-| Core | Standard library | Domain may not import core |
+| Core | Standard library, Pydantic, `pydantic-settings`, and `structlog` | Every other STOCKK layer |
 
-`backend/pyproject.toml` enforces layer direction, interface-to-infrastructure separation, framework restrictions, and the domain-to-core boundary with import-linter.
+`backend/pyproject.toml` enforces layer direction, interface-to-infrastructure separation, framework restrictions, the domain-to-core boundary, and core independence with import-linter.
 
 ## Adding a module without breaking boundaries
 

@@ -21,6 +21,7 @@ Read `AGENTS.md`, then `context-window/CURRENT.md`, then `docs/checklist/v1-chec
    - Add or update the LLD for each module built.
 6. Every claim made by an agent must cite an evidence reference.
 7. Authorship: the repository owner is the sole author; no AI co-author or attribution trailers, ever.
+8. Zero-cost: never introduce a paid API, paid database, paid hosting or paid SaaS. Every external provider sits behind a port in application/ports so it can be swapped. Free-tier keys come from environment variables only and are never committed. Tests never call real external services.
 
 ## Architecture boundaries
 

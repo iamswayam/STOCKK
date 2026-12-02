@@ -1,5 +1,5 @@
 # Bootstrap
 
-The composition root creates the FastAPI application and wires its routers.
+The composition root creates settings, configures logging, and wires the FastAPI application.
 Allowed imports: all STOCKK layers and runtime frameworks.
-Keep business logic and provider behavior out of bootstrap.
+It also supplies the empty S2 readiness-probe list; keep business and provider behavior out.

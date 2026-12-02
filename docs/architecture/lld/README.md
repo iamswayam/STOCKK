@@ -3,3 +3,4 @@
 Low-level designs document the concrete contracts and behavior of a module when that module is built.
 
 - [Backend architecture skeleton](./backend-skeleton.md) — package map, import rules, extension guidance, and the health-route flow.
+- [Core and API foundations](./core-and-api-foundations.md) — settings, logging, request IDs, problem mapping, and readiness.

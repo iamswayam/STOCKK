@@ -1,5 +1,5 @@
 # API Interface
 
-Owns FastAPI application-facing route packages; application assembly remains in bootstrap.
-Allowed imports: FastAPI, Python standard library, application/domain contracts, and shared core.
-Forbidden imports: agents and infrastructure.
+Owns API dependencies, pure-ASGI request middleware, problem-details mapping, and route packages.
+Allowed imports: FastAPI, standard library, application/domain contracts, and shared core.
+Forbidden imports: agents and infrastructure; HTTP behavior does not belong in domain/application.

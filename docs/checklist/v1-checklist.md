@@ -19,10 +19,11 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## S2 — Core
 
-- [ ] S2.1 Add typed application configuration and environment validation - _not started_
-- [ ] S2.2 Establish structured logging and error types - _not started_
-- [ ] S2.3 Add request-ID propagation and readiness checks - _not started_
-- [ ] S2.4 Document and test core module contracts - _not started_
+- [x] S2.1 Add immutable settings and environment validation - _done, 2026-12-03_
+- [x] S2.2 Add structured logging and domain/application errors with API mapping - _done, 2026-12-03_
+- [x] S2.3 Add request-ID propagation and readiness checks - _done, 2026-12-03_
+- [x] S2.4 Test core/API contracts and document the module LLD - _done, 2026-12-03_
+- [x] S2.5 Record the zero-cost policy and free-tier provider registry - _done, 2026-12-03_
 
 ## S3 — Domain model
 
@@ -35,7 +36,7 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 - [ ] S4.1 Define the application-owned market data port - _not started_
 - [ ] S4.2 Implement one market data adapter and normalization - _not started_
-- [ ] S4.3 Add cache behavior and expiry tests - _not started_
+- [ ] S4.3 Add cache and throttle behavior with expiry tests - _not started_
 - [ ] S4.4 Record the market data module LLD and stack entry - _not started_
 
 ## S5 — Fundamentals and news
@@ -49,13 +50,13 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 - [ ] S6.1 Define the application-owned LLM port - _not started_
 - [ ] S6.2 Add request tracing and safe provider configuration - _not started_
-- [ ] S6.3 Implement a deterministic fake LLM for tests - _not started_
+- [ ] S6.3 Add a fallback chain, per-run request budget, and deterministic fake LLM - _not started_
 - [ ] S6.4 Document the LLM adapter and stack choices - _not started_
 
 ## S7 — First research agent
 
 - [ ] S7.1 Build a bounded LangGraph research workflow - _not started_
-- [ ] S7.2 Require evidence references for report claims - _not started_
+- [ ] S7.2 Compute indicators in code and require evidence references; use LLM only for reasoning - _not started_
 - [ ] S7.3 Test grounded answers and insufficient-evidence behavior - _not started_
 - [ ] S7.4 Document the agent state and workflow LLD - _not started_
 

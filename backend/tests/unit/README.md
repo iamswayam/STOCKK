@@ -1,4 +1,4 @@
 # Unit Tests
 
-Unit tests verify individual package behavior without starting external services.
-Use this folder for isolated application and architecture-skeleton tests.
+Unit tests cover configuration, logging, and readiness use cases without external services.
+Use this folder for isolated contracts; HTTP behavior belongs under `integration/`.
