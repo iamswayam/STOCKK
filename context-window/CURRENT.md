@@ -4,7 +4,7 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S3 Domain model — implemented, verified, and committed on `feat/s3-domain-model`; push/PR pending. S2 merged as PR #2.
+S3 Domain model — implemented, verified, and committed on `feat/s3-domain-model`; [PR #3](https://github.com/iamswayam/STOCKK/pull/3) is open. S2 merged as PR #2.
 
 ## Architecture in 5 lines
 - Domain is immutable, framework-independent Python and imports no third-party packages.
@@ -42,7 +42,7 @@ S3 Domain model — implemented, verified, and committed on `feat/s3-domain-mode
 - The domain has no buy/sell/hold recommendation type; confidence and limitations support research only.
 
 ## Next step
-Push the verified S3 branch and open a PR using the repository template.
+Await S3 review and merge; then start S4 market-data port/adapter work.
 
 ## Pointers
 - [Stage checklist](../docs/checklist/v1-checklist.md)
