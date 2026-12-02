@@ -4,36 +4,38 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S0 Foundation — documentation and governance established; implementation remains at the starter API.
+S1 Architecture skeleton, tooling, and CI — implemented and locally verified on `feat/s1-architecture-skeleton`; PR pending.
 
 ## Architecture in 5 lines
-- Interfaces and agents call the application layer.
-- Application use cases depend inward on the domain.
-- Infrastructure implements application ports and owns external integrations.
-- LangGraph is limited to `agents/`; LangChain is limited to `infrastructure/`.
-- Bootstrap wires the layers; evidence flows from sources through research to API responses.
+- Interfaces and agents depend inward on the application layer.
+- Application use cases depend on the pure-Python domain.
+- Infrastructure implements application ports; agents and infrastructure are independent siblings.
+- LangGraph is reserved for agents/bootstrap; LangChain is reserved for infrastructure.
+- Bootstrap composes the API; domain may not import core or framework packages.
 
 ## What exists
-- `backend/src/stockk/main.py` exposes a FastAPI `/health` endpoint.
-- Backend uses a `src/` layout and has a `pyproject.toml` and `uv.lock`.
-- No research or market-data application capability is implemented yet.
+- `stockk.main` exposes an app created by `bootstrap.create_app()`; `/health` is a router.
+- Empty boundary packages, package READMEs, and the backend skeleton LLD are in place.
+- Ruff, strict mypy, pytest (90% minimum), import-linter, pre-commit, and CI are configured.
+- The commit-message policy is checked locally and in pull-request CI.
 
 ## What does not exist yet
-- Domain models, application use cases, ports, adapters, agents, persistence, or a composition root.
-- CI and the S1 architecture/tooling contracts.
-- Market research, investment guidance, or order execution.
+- Business use cases, domain entities, adapters, agent graphs, configuration, or persistence.
+- LLM and market-data integrations; removed packages remain planned by stage in the stack index.
+- Investment advice or order execution.
 
 ## Key decisions
-- Use clean architecture with framework-independent domain and application layers.
-- Keep agent orchestration in `agents/` and LLM integration in `infrastructure/`.
-- Preserve an append-only stage log alongside this replaceable snapshot.
+- Direct runtime dependencies are only FastAPI and Uvicorn; HTTPX is development-only for tests.
+- Import-linter enforces layer direction and framework boundaries; coverage fails below 90%.
+- The repository owner is the sole commit author; no attribution trailers are permitted.
 
 ## Next step
-Start S1 from `docs/checklist/v1-checklist.md`; add the architecture skeleton, tooling, and CI only.
+After S1 merges, start S2 core configuration, logging, errors, request IDs, and readiness.
 
 ## Pointers
 - [Stage checklist](../docs/checklist/v1-checklist.md)
-- [System overview](../docs/architecture/hld/01-system-overview.md)
-- [Clean architecture](../docs/architecture/hld/02-clean-architecture.md)
+- [Backend skeleton LLD](../docs/architecture/lld/backend-skeleton.md)
+- [Clean architecture HLD](../docs/architecture/hld/02-clean-architecture.md)
+- [Technology stack](../docs/stack/README.md)
 - [Engineering workflow](../docs/engineering/workflow.md)
-- [Context-window protocol](README.md)
+- [S1 architecture decisions](../docs/architecture/adr/0003-tooling-and-quality-gates.md)

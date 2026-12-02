@@ -35,7 +35,7 @@ flowchart LR
 - **LangGraph** belongs only in `agents/`, where it coordinates bounded workflows.
 - **LangChain** belongs only in `infrastructure/`, behind application-owned LLM ports.
 - Domain and application code must not import FastAPI, LangChain, or LangGraph.
-- Import-linter contracts are planned for S1 to guard these boundaries.
+- Import-linter contracts enforce these boundaries from S1 onward.
 
 ## Evidence flow
 

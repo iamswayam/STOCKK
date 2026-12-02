@@ -10,7 +10,7 @@ STOCKK needs to integrate market-data, language-model, and API frameworks withou
 
 ## Decision
 
-Use domain, application, agents, infrastructure, interfaces, and bootstrap boundaries. Dependencies point inward: `domain <- application <- agents/infrastructure/interfaces`; bootstrap wires concrete components. Keep domain and application framework-agnostic, LangGraph only in `agents/`, and LangChain only in `infrastructure/`. Add import-linter contracts in S1.
+Use domain, application, agents, infrastructure, interfaces, and bootstrap boundaries. Dependencies point inward: `domain <- application <- agents/infrastructure/interfaces`; bootstrap wires concrete components. Keep domain and application framework-agnostic, LangGraph only in `agents/`, and LangChain only in `infrastructure/`. Import-linter contracts enforce these rules from S1 onward.
 
 ## Consequences
 
