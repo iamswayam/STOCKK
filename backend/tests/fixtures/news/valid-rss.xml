@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Markets</title>
+    <description>Ignored feed-level description.</description>
+    <item>
+      <title>Fictional TCS earnings update</title>
+      <link>https://example.com/tcs-update</link>
+      <pubDate>Tue, 02 Dec 2025 10:00:00 GMT</pubDate>
+      <description>This body text must not be returned.</description>
+    </item>
+    <item>
+      <title>Fictional TCSX market note</title>
+      <link>https://example.com/tcsx-note</link>
+      <pubDate>Tue, 02 Dec 2025 11:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Fictional market outlook</title>
+      <link>https://example.com/market-outlook#top</link>
+      <pubDate>Mon, 01 Dec 2025 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Duplicate fictional market outlook</title>
+      <link>https://EXAMPLE.com/market-outlook#duplicate</link>
+      <pubDate>Sun, 30 Nov 2025 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Fictional headline without date</title>
+      <link>https://example.com/no-date</link>
+    </item>
+    <item>
+      <title>Fictional headline with invalid date</title>
+      <link>https://example.com/invalid-date</link>
+      <pubDate>not a date</pubDate>
+    </item>
+    <item>
+      <title>Fictional headline with unsafe link</title>
+      <link>javascript:alert(1)</link>
+      <pubDate>Tue, 02 Dec 2025 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

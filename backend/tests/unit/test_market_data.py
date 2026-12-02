@@ -21,6 +21,7 @@ from stockk.application.use_cases.get_price_history import GetPriceHistory
 from stockk.application.use_cases.get_quote import GetQuote
 from stockk.domain.errors import InvalidValueError
 from stockk.domain.evidence.source import SourceRef
+from stockk.domain.market.fundamentals import FundamentalsSnapshot
 from stockk.domain.market.instrument import Exchange, Instrument
 from stockk.domain.market.price_bar import PriceBar
 from stockk.domain.market.quote import Quote
@@ -84,8 +85,29 @@ class FakeProvider:
         self.history_error: Exception | None = None
         self.quote_calls = 0
         self.history_calls = 0
+        self.fundamentals_calls = 0
         self.quote_result = sourced_quote()
         self.history_result = sourced_history()
+        self.fundamentals_error: Exception | None = None
+        self.fundamentals_result = Sourced(
+            FundamentalsSnapshot(
+                INSTRUMENT,
+                NOW,
+                None,
+                Decimal("1000"),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            ),
+            SOURCE,
+            NOW,
+            False,
+        )
 
     async def get_quote(self, instrument: Instrument) -> Sourced[Quote]:
         self.quote_calls += 1
@@ -100,6 +122,12 @@ class FakeProvider:
         if self.history_error is not None:
             raise self.history_error
         return self.history_result
+
+    async def get_fundamentals(self, instrument: Instrument) -> Sourced[FundamentalsSnapshot]:
+        self.fundamentals_calls += 1
+        if self.fundamentals_error is not None:
+            raise self.fundamentals_error
+        return self.fundamentals_result
 
 
 class FakeGateway:
@@ -121,6 +149,7 @@ class FakeGateway:
         ]
         self.error: Exception | None = None
         self.requested_history: tuple[str, date, date] | None = None
+        self.fundamentals_data: dict[str, object] = {"marketCap": 1000}
 
     def fetch_quote(self, symbol: str) -> dict[str, object] | None:
         if self.error is not None:
@@ -134,6 +163,11 @@ class FakeGateway:
         if self.error is not None:
             raise self.error
         return self.history_rows
+
+    def fetch_fundamentals(self, symbol: str) -> dict[str, object]:
+        if self.error is not None:
+            raise self.error
+        return self.fundamentals_data
 
 
 class FakeFrame:
@@ -201,6 +235,9 @@ class SequenceProvider:
     async def get_price_history(
         self, instrument: Instrument, start: date, end: date
     ) -> Sourced[tuple[PriceBar, ...]]:
+        raise NotImplementedError
+
+    async def get_fundamentals(self, instrument: Instrument) -> Sourced[FundamentalsSnapshot]:
         raise NotImplementedError
 
 
@@ -304,6 +341,67 @@ async def test_yahoo_provider_maps_history_gateway_errors_and_invalid_rows() -> 
         await provider.get_price_history(INSTRUMENT, date(2026, 1, 1), date(2026, 1, 2))
     with pytest.raises(ExternalServiceUnavailableError):
         await provider.get_price_history(INSTRUMENT, date.min, date.max)
+
+
+@pytest.mark.anyio
+async def test_yahoo_fundamentals_normalize_metrics_and_missing_values() -> None:
+    gateway = FakeGateway()
+    gateway.fundamentals_data = {
+        "marketCap": 1000,
+        "trailingPE": 12.5,
+        "priceToBook": 2.25,
+        "trailingEps": 5.5,
+        "dividendYield": 0.02,
+        "returnOnEquity": 0.18,
+        "debtToEquity": 45.0,
+        "totalRevenue": 5000,
+        "netIncomeToCommon": 250,
+    }
+
+    result = await YahooMarketDataProvider(gateway, clock=lambda: NOW).get_fundamentals(INSTRUMENT)
+
+    assert result.value.as_of == NOW
+    assert result.value.period_end is None
+    assert result.value.market_cap == Decimal("1000")
+    assert result.value.pe_ratio == Decimal("12.5")
+    assert result.value.pb_ratio == Decimal("2.25")
+    assert result.value.eps == Decimal("5.5")
+    assert result.value.dividend_yield == Decimal("0.02")
+    assert result.value.roe == Decimal("0.18")
+    assert result.value.debt_to_equity == Decimal("0.45")
+    assert result.value.revenue == Decimal("5000")
+    assert result.value.net_income == Decimal("250")
+
+    gateway.fundamentals_data = {"marketCap": 1}
+    partial = await YahooMarketDataProvider(gateway, clock=lambda: NOW).get_fundamentals(INSTRUMENT)
+    assert partial.value.market_cap == Decimal("1")
+    assert partial.value.pe_ratio is None
+    assert partial.value.missing_fields == (
+        "pe_ratio",
+        "pb_ratio",
+        "eps",
+        "dividend_yield",
+        "roe",
+        "debt_to_equity",
+        "revenue",
+        "net_income",
+    )
+
+
+@pytest.mark.anyio
+async def test_yahoo_fundamentals_reject_empty_nonfinite_and_rate_limited_data() -> None:
+    gateway = FakeGateway()
+    provider = YahooMarketDataProvider(gateway, clock=lambda: NOW)
+    gateway.fundamentals_data = {}
+    with pytest.raises(NotFoundError):
+        await provider.get_fundamentals(INSTRUMENT)
+    for value in (float("nan"), float("inf"), float("-inf")):
+        gateway.fundamentals_data = {"marketCap": value}
+        with pytest.raises(ExternalServiceUnavailableError):
+            await provider.get_fundamentals(INSTRUMENT)
+    gateway.error = YahooRateLimitError()
+    with pytest.raises(ProviderRateLimitedError):
+        await provider.get_fundamentals(INSTRUMENT)
 
 
 def test_gateway_drops_rows_with_missing_or_nan_ohlcv() -> None:
@@ -427,6 +525,34 @@ def test_yahoo_gateway_fetches_history_as_plain_python(
     assert requested["end"] == "2026-01-03"
 
 
+def test_yahoo_gateway_reads_info_once_and_returns_a_plain_dict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class FakeTicker:
+        info_reads = 0
+
+        @property
+        def info(self) -> dict[str, object]:
+            self.info_reads += 1
+            return {"marketCap": 1000, "returnOnEquity": 0.12}
+
+    ticker = FakeTicker()
+    ticker_calls = 0
+
+    def make_ticker(_symbol: str) -> FakeTicker:
+        nonlocal ticker_calls
+        ticker_calls += 1
+        return ticker
+
+    monkeypatch.setattr(yf, "Ticker", make_ticker)
+    result = YahooFinanceGateway().fetch_fundamentals("RELIANCE.NS")
+
+    assert result == {"marketCap": 1000, "returnOnEquity": 0.12}
+    assert type(result) is dict
+    assert ticker_calls == 1
+    assert ticker.info_reads == 1
+
+
 def test_yahoo_gateway_translates_rate_limit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -541,6 +667,29 @@ async def test_throttle_honours_minimum_interval() -> None:
     await throttled.get_quote(INSTRUMENT)
     await throttled.get_quote(INSTRUMENT)
     assert clock.sleeps == [1]
+
+
+@pytest.mark.anyio
+async def test_one_throttle_enforces_interval_across_all_yahoo_operations() -> None:
+    clock = FakeClock()
+    provider = FakeProvider()
+    throttled = ThrottledMarketDataProvider(
+        provider,
+        min_interval_seconds=1,
+        max_retries=0,
+        cooldown_seconds=60,
+        clock=clock,
+        sleep=clock.sleep,
+    )
+
+    await throttled.get_quote(INSTRUMENT)
+    await throttled.get_price_history(INSTRUMENT, date(2026, 1, 1), date(2026, 1, 2))
+    await throttled.get_fundamentals(INSTRUMENT)
+
+    assert provider.quote_calls == 1
+    assert provider.history_calls == 1
+    assert provider.fundamentals_calls == 1
+    assert clock.sleeps == [1, 1]
 
 
 @pytest.mark.anyio

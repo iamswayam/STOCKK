@@ -18,6 +18,12 @@ def clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "STOCKK_MARKET_DATA_CACHE_PATH",
         "STOCKK_QUOTE_TTL_SECONDS",
         "STOCKK_HISTORY_TTL_SECONDS",
+        "STOCKK_FUNDAMENTALS_TTL_SECONDS",
+        "STOCKK_NEWS_TTL_SECONDS",
+        "STOCKK_NEWS_FEED_URLS",
+        "STOCKK_NEWS_HTTP_TIMEOUT_SECONDS",
+        "STOCKK_NEWS_MAX_ITEMS",
+        "STOCKK_NEWS_USER_AGENT",
         "STOCKK_PROVIDER_MIN_INTERVAL_SECONDS",
         "STOCKK_PROVIDER_MAX_RETRIES",
         "STOCKK_PROVIDER_COOLDOWN_SECONDS",
@@ -38,6 +44,12 @@ def test_settings_defaults() -> None:
     assert settings.market_data_cache_path == Path(".cache/stockk/market_data.sqlite")
     assert settings.quote_ttl_seconds == 60
     assert settings.history_ttl_seconds == 21600
+    assert settings.fundamentals_ttl_seconds == 86400
+    assert settings.news_ttl_seconds == 900
+    assert settings.news_feed_urls == ()
+    assert settings.news_http_timeout_seconds == 10
+    assert settings.news_max_items == 50
+    assert settings.news_user_agent.startswith("STOCKK/")
     assert settings.provider_min_interval_seconds == 1.0
     assert settings.provider_max_retries == 2
     assert settings.provider_cooldown_seconds == 60
@@ -106,3 +118,33 @@ def test_settings_are_immutable() -> None:
 
     with pytest.raises(ValidationError):
         settings.app_name = "Changed"
+
+
+def test_news_feed_urls_load_from_json_environment_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "STOCKK_NEWS_FEED_URLS",
+        '["https://example.com/feed.xml","http://example.test/rss"]',
+    )
+
+    assert get_settings().news_feed_urls == (
+        "https://example.com/feed.xml",
+        "http://example.test/rss",
+    )
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"news_feed_urls": ("file:///tmp/feed.xml",)},
+        {"news_feed_urls": ("https:///missing-host",)},
+        {"fundamentals_ttl_seconds": 0},
+        {"news_ttl_seconds": 0},
+        {"news_http_timeout_seconds": 0},
+        {"news_max_items": 51},
+    ],
+)
+def test_news_settings_reject_invalid_values(values: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        Settings.model_validate(values)
