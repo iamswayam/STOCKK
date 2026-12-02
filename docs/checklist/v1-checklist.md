@@ -12,10 +12,10 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## S1 — Architecture skeleton, tooling, and CI
 
-- [ ] S1.1 Add the clean-architecture package skeleton and module LLD - _not started_
-- [ ] S1.2 Configure uv, Ruff, strict mypy, and pytest - _not started_
-- [ ] S1.3 Add import-linter contracts and pre-commit hooks - _not started_
-- [ ] S1.4 Add GitHub Actions CI for lint, types, tests, and architecture contracts - _not started_
+- [x] S1.1 Add the clean-architecture package skeleton and module LLD - _done, 2026-12-03_
+- [x] S1.2 Configure uv, Ruff, strict mypy, and pytest - _done, 2026-12-03_
+- [x] S1.3 Add import-linter contracts and pre-commit hooks - _done, 2026-12-03_
+- [x] S1.4 Add GitHub Actions CI for lint, types, tests, and architecture contracts - _done, 2026-12-03_
 
 ## S2 — Core
 

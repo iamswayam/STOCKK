@@ -17,9 +17,10 @@ Read `AGENTS.md`, then `context-window/CURRENT.md`, then `docs/checklist/v1-chec
    - Append a stage log in `context-window/log/`.
    - Rewrite `context-window/CURRENT.md`.
    - Update the `README.md` in every folder touched.
-   - Create or update `docs/stack/<technology>.md` for each technology introduced.
+   - Create or update a technology page under the appropriate `docs/stack/` subfolder for each technology introduced.
    - Add or update the LLD for each module built.
 6. Every claim made by an agent must cite an evidence reference.
+7. Authorship: the repository owner is the sole author; no AI co-author or attribution trailers, ever.
 
 ## Architecture boundaries
 

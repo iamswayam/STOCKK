@@ -1,5 +1,7 @@
 # GitHub Configuration
 
-This folder contains repository contribution guidance and pull request templates.
+This folder contains repository contribution guidance, pull request templates, CI workflows, and Dependabot configuration.
 
-Keep these files aligned with the canonical rules in the root [AGENTS.md](../AGENTS.md).
+- [`workflows/ci.yml`](./workflows/ci.yml) runs required quality gates and PR commit-message policy.
+- [`dependabot.yml`](./dependabot.yml) checks GitHub Actions and backend Python dependencies weekly.
+- Keep contribution files aligned with the root [AGENTS.md](../AGENTS.md).
