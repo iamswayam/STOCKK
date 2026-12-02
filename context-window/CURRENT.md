@@ -4,50 +4,46 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S4 is implemented on `feat/s4-market-data`; [PR #4](https://github.com/iamswayam/STOCKK/pull/4) is open. Offline gates pass. Its one live run failed pre-fix; the compatibility fix is not live-retested. S3 is merged.
+S5 is implemented on `feat/s5-fundamentals-news`; local verification passed and the branch is being
+prepared for PR review. S4 is merged as PR #4.
 
 ## Architecture in 5 lines
 - Domain is immutable, framework-independent Python and imports no third-party packages.
-- Application owns use cases and ports; the market-data port returns sourced values.
-- Infrastructure adapts external data, throttles requests, and owns SQLite serialization/cache.
-- Interfaces expose health/readiness and read-only market-data endpoints.
-- Bootstrap composes adapters; evidence provenance flows from provider to domain evidence to API.
+- Application owns use cases and provider ports; values carry source and retrieval provenance.
+- Infrastructure adapts external data, throttles Yahoo requests, and owns the SQLite cache.
+- Interfaces expose read-only prices, fundamentals, headlines, health, and readiness.
+- Bootstrap composes adapters; evidence flows from providers through use cases to API responses.
 
 ## What exists
-- Domain instruments, quotes, daily bars, fundamentals/news values, evidence, and reports.
-- Core settings, structured logging, request IDs, problem details, `/health`, and cache-backed `/ready`.
-- Read-only quote/history routes via an offline-testable yfinance adapter, throttle, and SQLite TTL cache.
-- Ruff, strict mypy, pytest coverage, import-linter, pre-commit, and CI policy checks.
+- Domain models for instruments, quotes, history, fundamentals, news, evidence, findings, and reports.
+- `Evidence.subject` is optional only for NEWS; `None` represents market-wide news and IDs use `MARKET`.
+- Read-only quote, history, fundamentals, company-news, and market-wide news routes.
+- Yahoo fundamentals and RSS/Atom headline providers; the news feed list is empty by default.
+- Shared cache-aside and stale-if-error behavior; quote, history, fundamentals, and news cache kinds.
+- One shared Yahoo throttle for quotes, history, and fundamentals.
+- Offline provider/API tests, synthetic RSS fixtures, architecture checks, and CI quality gates.
+- Product changelog backfilled through v0.5.0.
 
 ## What does not exist yet
-- Fundamentals/news providers, LLM integrations, agents, report workflows, or durable persistence.
+- Approved default news feeds, LLM integrations, agents, report workflows, or durable persistence.
 - Investment advice, broker integration, or order execution.
 
-## Domain vocabulary
-- `Instrument`: normalized symbol and NSE/BSE exchange.
-- `Quote`: Decimal price/previous close, volume, and UTC observation approximation.
-- `PriceBar`: daily Decimal OHLCV and trading date.
-- `FundamentalsSnapshot`: optional Decimal financial metrics.
-- `NewsItem`: headline and link only, optionally instrument-scoped.
-- `SourceRef`: provider slug plus optional URL.
-- `Evidence`: typed sourced data with deterministic `ev_` ID.
-- `Finding`: confidence-rated statement citing evidence IDs.
-- `ResearchReport`: findings, evidence, and honest limitations with citation checks.
-- `Sourced[T]`: application value plus source, UTC retrieval time, and cache provenance.
-
 ## Key decisions
-- yfinance is unofficial and replaceable; Yahoo fast quote time is approximated by injected UTC clock.
-- Caller history end dates are inclusive, capped at five years; yfinance receives exclusive end.
-- Cache serves stale values only for provider-unavailable/rate-limit failures; readiness checks SQLite only.
-- Provider calls, cache storage, and external dependencies remain outside domain/application rules.
+- Yahoo provides no reliable fundamentals as-of date; `as_of` is the injected retrieval time.
+- Ratios use fractions; Yahoo debt-to-equity percentage points are divided by 100.
+- NEWS may be market-wide; other evidence kinds require an instrument subject.
+- News returns title/link metadata only; feeds require verified permission for automated access.
+- The package version remains unchanged until v1.0.0.
 
 ## Next step
-After S4 merges, read the checklist and begin S5 fundamentals/news ports and adapters.
+Finish the PR review and CI gate for S5; after merge, begin S6 from the checklist.
 
 ## Pointers
 - [Stage checklist](../docs/checklist/v1-checklist.md)
-- [Market data LLD](../docs/architecture/lld/market-data.md)
-- [Core and API foundations LLD](../docs/architecture/lld/core-and-api-foundations.md)
+- [Feature catalogue](../changelog/features/README.md)
+- [S5 fundamentals and news LLD](../docs/architecture/lld/fundamentals-and-news.md)
 - [Domain model LLD](../docs/architecture/lld/domain-model.md)
-- [Market data ADR](../docs/architecture/adr/0008-market-data-strategy.md)
+- [Optional evidence subject ADR](../docs/architecture/adr/0009-optional-evidence-subject.md)
+- [Fundamentals and news strategy ADR](../docs/architecture/adr/0010-fundamentals-and-news-strategy.md)
+- [Product changelog ADR](../docs/architecture/adr/0011-product-changelog.md)
 - [Technology stack](../docs/stack/README.md)

@@ -18,8 +18,11 @@ Before completing a stage:
 4. Update the `README.md` for each folder touched.
 5. Add or update a stack page for every newly introduced technology.
 6. Add or update an LLD for each module built.
+7. Update the changelog version block, affected feature pages and History tables, feature index, and root README version.
 
 Authorship: the repository owner is the sole author; no AI co-author or attribution trailers, ever.
+
+Before v1.0.0, each completed stage sets the minor version to its stage number (S5 is v0.5.0); small changes between stages increment the patch number. The Python package version remains unchanged until v1.0.0.
 
 ## Planned CI gates
 

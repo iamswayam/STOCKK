@@ -8,12 +8,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-lightgrey.svg)](docs/checklist/v1-checklist.md)
+![Version: v0.5.0](https://img.shields.io/badge/version-v0.5.0-informational.svg)
 
 </div>
 
 ## Why STOCKK
 
-STOCKK is an agentic research platform for Indian equities. It is designed to combine market information, company fundamentals, and news into clear research with traceable evidence. The backend currently provides read-only quote and daily-history routes; Yahoo Finance access is unofficial and may be incomplete, rate-limited, or unavailable.
+STOCKK is an agentic research platform for Indian equities. It is designed to combine market information, company fundamentals, and news into clear research with traceable evidence. The backend currently provides read-only quote, daily-history, fundamentals, and headline-news routes; Yahoo Finance access is unofficial and may be incomplete, rate-limited, or unavailable.
 
 ## Design principles
 
@@ -46,6 +47,7 @@ flowchart LR
 | [`docs/checklist/`](docs/checklist/README.md) | Stage-by-stage v1 delivery scope |
 | [`docs/stack/`](docs/stack/README.md) | Technology choices and adoption status |
 | [`docs/engineering/`](docs/engineering/README.md) | Engineering and contribution workflow |
+| [`changelog/`](changelog/README.md) | Plain-language product history and feature catalogue |
 
 ## Roadmap
 
@@ -74,7 +76,7 @@ uv run uvicorn stockk.main:app --reload
 uv run pytest
 ```
 
-The API exposes `GET /health`, `GET /ready`, and read-only `/api/v1/instruments/{exchange}/{symbol}/quote` and `/history` routes. Research endpoints are not implemented yet.
+The API exposes `GET /health`, `GET /ready`, read-only quote and history routes, fundamentals, and company-specific or market-wide headlines. Research synthesis endpoints are not implemented yet. See the [product changelog](changelog/CHANGELOG.md) for what is available.
 
 ## Contributing workflow
 

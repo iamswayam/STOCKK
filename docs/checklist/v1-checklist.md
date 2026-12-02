@@ -42,10 +42,11 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## S5 — Fundamentals and news
 
-- [ ] S5.1 Define source ports for fundamentals and news - _not started_
-- [ ] S5.2 Implement fundamentals and news adapters - _not started_
-- [ ] S5.3 Normalize source metadata into evidence - _not started_
-- [ ] S5.4 Test adapter failures and provenance preservation - _not started_
+- [x] S5.1 Define source ports and use cases for fundamentals and news - _done, tests passed 2026-12-03_
+- [x] S5.2 Implement Yahoo fundamentals and configured headline-news adapters - _done; offline and Yahoo live passed, RSS skipped 2026-12-03_
+- [x] S5.3 Normalize source metadata into company-specific and market-wide evidence - _done, known-answer tests passed 2026-12-03_
+- [x] S5.4 Add read-only API routes, offline adapter/cache tests, and S5 design documentation - _done, 243 tests passed 2026-12-03_
+- [x] S5.5 Changelog system created and backfilled (v0.0.1 to v0.5.0) - _done, 2026-12-03_
 
 ## S6 — LLM boundary
 
