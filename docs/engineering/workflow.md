@@ -19,16 +19,41 @@ Before completing a stage:
 5. Add or update a stack page for every newly introduced technology.
 6. Add or update an LLD for each module built.
 
+Authorship: the repository owner is the sole author; no AI co-author or attribution trailers, ever.
+
 ## Planned CI gates
 
-S1 will establish linting, strict type checking, tests, and architecture import contracts in GitHub Actions. The intended gates are Ruff, mypy strict, pytest, and import-linter; this workflow is planned, not present in S0.
+CI runs Ruff, strict mypy, pytest with coverage, import-linter, and the pull-request commit policy. Require the aggregate `ci-gate` status check for pull requests.
+
+## Local pre-pull-request sequence
+
+Run this exact sequence from the repository root in PowerShell or bash:
+
+```shell
+cd backend
+uv sync
+uv run ruff check .
+uv run ruff check ../scripts
+uv run ruff format --check .
+uv run ruff format --check ../scripts
+uv run mypy src tests
+uv run mypy ../scripts/hooks/check_commit_message.py
+uv run lint-imports
+uv run pytest --cov
+```
+
+Install both local hooks once from `backend/`:
+
+```shell
+uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+```
 
 ## GitHub branch protection
 
 Configure manually in GitHub after CI is available:
 
 - Require pull requests before merging.
-- Require the CI status checks for lint, types, tests, and architecture contracts.
+- Require the single `ci-gate` status check.
 - Require branches to be up to date before merging.
 - Require conversation resolution.
 - Allow squash merging and disable direct pushes to `main`.
