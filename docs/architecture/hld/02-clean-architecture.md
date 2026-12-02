@@ -1,12 +1,12 @@
 # Clean Architecture
 
-STOCKK will keep business rules independent from web and provider frameworks. The following layers are a target design; only the backend health endpoint exists today.
+STOCKK keeps business rules independent from web and provider frameworks. The backend now includes core API foundations and a pure domain model; provider adapters and research workflows remain future work.
 
 ## Layers
 
 | Layer | Responsibility | May depend on |
 |---|---|---|
-| Domain | Business concepts, invariants, and evidence/report models | Standard library and domain-owned abstractions |
+| Domain | Immutable market/news values, evidence provenance, and evidence-backed findings/reports | Python standard library and domain modules only |
 | Application | Use cases and ports for data, LLM, and persistence needs | Domain |
 | Agents | Workflow orchestration and bounded tool selection | Application and domain contracts |
 | Infrastructure | Provider, database, cache, and LLM adapters | Application ports and domain types |
@@ -18,6 +18,8 @@ STOCKK will keep business rules independent from web and provider frameworks. Th
 Dependencies point inward: `domain <- application <- agents/infrastructure/interfaces`. The bootstrap is the composition root and constructs concrete adapters, use cases, agents, and interfaces. Inner layers must not import outer frameworks.
 
 Domain errors belong in `domain/errors.py`, application errors in `application/errors.py`, and HTTP problem mapping only in `interfaces/api/errors.py`; inner errors do not depend on HTTP.
+
+Domain objects enforce their invariants at construction. Evidence IDs are deterministic, and a research report cannot contain uncited finding references or unrelated non-news evidence.
 
 ```mermaid
 flowchart LR

@@ -8,3 +8,4 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0004 — Authorship policy](./0004-authorship-policy.md)
 - [0005 — Configuration, logging, and error placement](./0005-config-logging-errors.md)
 - [0006 — Zero-cost provider policy](./0006-zero-cost-policy.md)
+- [0007 — Evidence-first domain model](./0007-evidence-first-domain-model.md)

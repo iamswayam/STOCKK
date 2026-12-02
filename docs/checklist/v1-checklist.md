@@ -27,10 +27,10 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## S3 — Domain model
 
-- [ ] S3.1 Define Instrument and Quote with validated invariants - _not started_
-- [ ] S3.2 Define Fundamentals and NewsItem source-aware models - _not started_
-- [ ] S3.3 Define Evidence provenance and citation contracts - _not started_
-- [ ] S3.4 Define ResearchReport and domain tests - _not started_
+- [x] S3.1 Define Exchange, Instrument, Quote, and PriceBar with validated invariants - _done, 2026-12-03_
+- [x] S3.2 Define FundamentalsSnapshot and headline-only NewsItem - _done, 2026-12-03_
+- [x] S3.3 Define Evidence provenance, deterministic IDs, and pure factories - _done, 2026-12-03_
+- [x] S3.4 Define Finding and ResearchReport; enforce Evidence-first invariants and domain tests - _done, 2026-12-03_
 
 ## S4 — Market data
 
