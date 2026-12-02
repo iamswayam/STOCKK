@@ -153,6 +153,25 @@ source_modules = ["stockk.domain"]
 forbidden_modules = ["stockk.core"]
 
 [[tool.importlinter.contracts]]
+name = "Domain uses no application dependencies"
+type = "forbidden"
+source_modules = ["stockk.domain"]
+forbidden_modules = [
+    "pydantic",
+    "pydantic_settings",
+    "structlog",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "httpx",
+    "pandas",
+    "numpy",
+    "langchain",
+    "langchain_core",
+    "langgraph",
+]
+
+[[tool.importlinter.contracts]]
 name = "Core does not depend on other layers"
 type = "forbidden"
 source_modules = ["stockk.core"]
