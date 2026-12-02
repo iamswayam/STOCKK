@@ -36,7 +36,7 @@ def _value_as_string(value: EvidenceValue) -> str:
 @dataclass(frozen=True, slots=True)
 class Evidence:
     kind: EvidenceKind
-    subject: Instrument
+    subject: Instrument | None
     source: SourceRef
     as_of: datetime
     retrieved_at: datetime
@@ -46,7 +46,9 @@ class Evidence:
     def __post_init__(self) -> None:
         if not isinstance(self.kind, EvidenceKind):
             raise InvalidValueError("kind must be an EvidenceKind.")
-        if not isinstance(self.subject, Instrument):
+        if self.subject is None and self.kind is not EvidenceKind.NEWS:
+            raise InvalidValueError("subject may be None only for NEWS evidence.")
+        if self.subject is not None and not isinstance(self.subject, Instrument):
             raise InvalidValueError("subject must be an Instrument.")
         if not isinstance(self.source, SourceRef):
             raise InvalidValueError("source must be a SourceRef.")
@@ -83,8 +85,9 @@ class Evidence:
     @property
     def id(self) -> str:
         data_string = "|".join(f"{key}={_value_as_string(value)}" for key, value in self.data)
+        subject_key = self.subject.key if self.subject is not None else "MARKET"
         canonical = (
-            f"{self.kind.value}|{self.source.provider}|{self.subject.key}|"
+            f"{self.kind.value}|{self.source.provider}|{subject_key}|"
             f"{self.as_of.isoformat()}|{data_string}"
         )
         return f"ev_{hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:16]}"

@@ -67,6 +67,17 @@ def test_evidence_id_is_stable_for_same_content_and_order_independent() -> None:
     assert original.id == "ev_2aba900870c88055"
 
 
+def test_market_wide_news_evidence_id_uses_market_token() -> None:
+    item = evidence(
+        kind=EvidenceKind.NEWS,
+        subject=None,
+        source=SourceRef("test-feed"),
+        data=(("title", "Market outlook"),),
+        summary="Market-wide news headline.",
+    )
+    assert item.id == "ev_ea9f24071f548649"
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -115,3 +126,13 @@ def test_evidence_id_ignores_noncanonical_metadata() -> None:
 def test_evidence_rejects_invalid_values(changes: dict[str, object], message: str) -> None:
     with pytest.raises(InvalidValueError, match=message):
         evidence(**changes)
+
+
+def test_evidence_rejects_missing_subject_unless_news() -> None:
+    with pytest.raises(InvalidValueError, match="only for NEWS"):
+        evidence(subject=None)
+
+
+def test_news_evidence_accepts_missing_subject() -> None:
+    item = evidence(kind=EvidenceKind.NEWS, subject=None)
+    assert item.subject is None
