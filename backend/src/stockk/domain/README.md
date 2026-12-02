@@ -1,5 +1,5 @@
 # Domain
 
-Owns business concepts and invariants; this package is pure Python.
+Owns business concepts, invariants, and the domain error base.
 Allowed imports: Python standard library only.
-Forbidden imports: every STOCKK layer and all third-party frameworks or libraries.
+Forbidden imports: every other STOCKK layer and all third-party frameworks or libraries.
