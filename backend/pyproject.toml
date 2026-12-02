@@ -13,6 +13,7 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "structlog>=26.1.0",
     "uvicorn>=0.55.0",
+    "yfinance>=1.8.0",
 ]
 
 [build-system]
@@ -50,8 +51,13 @@ mypy_path = "src"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = ["-ra", "--strict-config", "--strict-markers"]
+addopts = ["-ra", "--strict-config", "--strict-markers", "-m", "not live"]
 filterwarnings = ["error"]
+markers = ["live: performs an explicitly requested live provider smoke test"]
+
+[[tool.mypy.overrides]]
+module = ["yfinance.*"]
+ignore_missing_imports = true
 
 [tool.coverage.run]
 branch = true
@@ -184,3 +190,18 @@ forbidden_modules = [
     "stockk.bootstrap",
     "stockk.main",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Market-data provider packages stay in infrastructure"
+type = "forbidden"
+source_modules = ["stockk"]
+forbidden_modules = ["yfinance", "pandas", "numpy"]
+ignore_imports = [
+    "stockk.infrastructure -> yfinance",
+    "stockk.infrastructure.** -> yfinance",
+    "stockk.infrastructure -> pandas",
+    "stockk.infrastructure.** -> pandas",
+    "stockk.infrastructure -> numpy",
+    "stockk.infrastructure.** -> numpy",
+]
+unmatched_ignore_imports_alerting = "none"

@@ -17,3 +17,8 @@ class NotFoundError(ApplicationError):
 class ExternalServiceUnavailableError(ApplicationError):
     code: ClassVar[str] = "external_service_unavailable"
     message: ClassVar[str] = "An external service is temporarily unavailable."
+
+
+class ProviderRateLimitedError(ExternalServiceUnavailableError):
+    code: ClassVar[str] = "provider_rate_limited"
+    message: ClassVar[str] = "The market data provider is temporarily rate-limiting requests."

@@ -1,14 +1,16 @@
 # Technology Stack
 
-This index records each technology's purpose, exact location, stage, and status. Technology details are grouped by runtime, quality, CI, and planned providers.
+This index records each technology's purpose, exact location, stage, and status. Technology details are grouped by runtime, storage, quality, CI, and providers.
 
 | Stack | Purpose | Where used | Introduced in stage | Status |
 |---|---|---|---|---|
 | Python 3.12+ | Backend runtime | `backend/` | S0 | In use |
-| FastAPI and Uvicorn | HTTP API and ASGI server | `backend/src/stockk/` | S0-S1 | Health endpoint only |
+| FastAPI and Uvicorn | HTTP API and ASGI server | `backend/src/stockk/` | S0-S1 | Health and read-only market-data endpoints |
 | pydantic-settings | Environment-backed immutable settings | `backend/src/stockk/core/config.py` | S2 | In use |
 | Pydantic (transitive) | Settings field validation | `backend/src/stockk/core/config.py` | S2 | Transitive dependency |
 | structlog | Structured application and stdlib logging | `backend/src/stockk/core/logging.py` | S2 | In use |
+| yfinance | Unofficial read-only quote and daily-history source | `backend/src/stockk/infrastructure/market_data/` | S4 | Integrated behind the market-data port; may break or rate-limit |
+| sqlite3 | Local market-data cache and readiness probe | `backend/src/stockk/infrastructure/market_data/cache.py` | S4 | Python standard library |
 | uv | Dependency management and package build | `backend/pyproject.toml`, `backend/uv.lock` | S0-S1 | In use |
 | Ruff | Lint and format | `backend/pyproject.toml`, `.pre-commit-config.yaml` | S1 | Configured |
 | mypy | Strict type checking | `backend/pyproject.toml` | S1 | Configured |
@@ -30,7 +32,6 @@ The following packages were removed from direct runtime or development declarati
 | `langchain-groq` | Candidate Groq adapter | S6 |
 | `langgraph` | Bounded research-agent workflow | S7 |
 | `numpy` | Portfolio calculations if needed by scoped use cases | S9 |
-| `pandas` | Market-data normalization if required by the adapter | S4 |
 | `psycopg[binary]` | PostgreSQL driver for persistence | S9 |
 | `pyright` | Alternative type checker; strict mypy was selected instead | S1 (replaced, not planned) |
 | `sqlalchemy` | Persistence adapter and ORM | S9 |
@@ -42,3 +43,4 @@ The following packages were removed from direct runtime or development declarati
 - [Quality tooling](./quality/README.md)
 - [CI](./ci/README.md)
 - [Free-tier provider registry](./providers/README.md)
+- [Storage](./storage/README.md)

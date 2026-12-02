@@ -4,51 +4,50 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S3 Domain model — implemented, verified, and committed on `feat/s3-domain-model`; [PR #3](https://github.com/iamswayam/STOCKK/pull/3) is open. S2 merged as PR #2.
+S4 is implemented on `feat/s4-market-data`; [PR #4](https://github.com/iamswayam/STOCKK/pull/4) is open. Offline gates pass. Its one live run failed pre-fix; the compatibility fix is not live-retested. S3 is merged.
 
 ## Architecture in 5 lines
 - Domain is immutable, framework-independent Python and imports no third-party packages.
-- Application owns use cases and ports; agents and infrastructure depend inward on them.
-- Infrastructure adapts external data; interfaces expose operational/business HTTP routes.
-- Core owns technical plumbing and imports no other STOCKK layer.
-- Bootstrap composes the application; evidence flows from adapters through agents to API reports.
+- Application owns use cases and ports; the market-data port returns sourced values.
+- Infrastructure adapts external data, throttles requests, and owns SQLite serialization/cache.
+- Interfaces expose health/readiness and read-only market-data endpoints.
+- Bootstrap composes adapters; evidence provenance flows from provider to domain evidence to API.
 
 ## What exists
-- Domain values for instruments, quotes, price bars, fundamentals, headlines, source evidence, findings, and reports.
-- Validated Decimal/UTC invariants, deterministic evidence IDs, and report-level citation integrity.
-- Immutable core settings, structured logging, request correlation, layer-owned errors, `/health`, and `/ready`.
-- Ruff, strict mypy, pytest coverage gate, import-linter, pre-commit, and CI policy checks.
-- Zero-cost provider policy and planned-provider registry; no providers are integrated.
+- Domain instruments, quotes, daily bars, fundamentals/news values, evidence, and reports.
+- Core settings, structured logging, request IDs, problem details, `/health`, and cache-backed `/ready`.
+- Read-only quote/history routes via an offline-testable yfinance adapter, throttle, and SQLite TTL cache.
+- Ruff, strict mypy, pytest coverage, import-linter, pre-commit, and CI policy checks.
 
 ## What does not exist yet
-- Market data or news adapters, caching/throttling, LLM integrations, agents, or persistence.
-- Business routes; future routes belong under `/api/v1`.
-- Investment advice or order execution.
+- Fundamentals/news providers, LLM integrations, agents, report workflows, or durable persistence.
+- Investment advice, broker integration, or order execution.
 
 ## Domain vocabulary
-- `Instrument`: exchange plus normalized symbol; NSE/BSE.
-- `Quote`: current and previous close, volume, UTC observation time.
-- `PriceBar`: daily OHLCV values and trading date.
-- `FundamentalsSnapshot`: optional Decimal metrics; at least one must exist.
-- `NewsItem`: headline/link metadata only; optional instrument.
-- `SourceRef`: provider slug and optional source URL.
+- `Instrument`: normalized symbol and NSE/BSE exchange.
+- `Quote`: Decimal price/previous close, volume, and UTC observation approximation.
+- `PriceBar`: daily Decimal OHLCV and trading date.
+- `FundamentalsSnapshot`: optional Decimal financial metrics.
+- `NewsItem`: headline and link only, optionally instrument-scoped.
+- `SourceRef`: provider slug plus optional URL.
 - `Evidence`: typed sourced data with deterministic `ev_` ID.
 - `Finding`: confidence-rated statement citing evidence IDs.
-- `ResearchReport`: findings, evidence, limitations; validates citation integrity.
+- `ResearchReport`: findings, evidence, and honest limitations with citation checks.
+- `Sourced[T]`: application value plus source, UTC retrieval time, and cache provenance.
 
 ## Key decisions
-- Monetary and ratio values use finite Decimal; domain datetimes use UTC.
-- Reports reject missing citations, duplicate evidence IDs, and unrelated non-news evidence.
-- The domain has no buy/sell/hold recommendation type; confidence and limitations support research only.
+- yfinance is unofficial and replaceable; Yahoo fast quote time is approximated by injected UTC clock.
+- Caller history end dates are inclusive, capped at five years; yfinance receives exclusive end.
+- Cache serves stale values only for provider-unavailable/rate-limit failures; readiness checks SQLite only.
+- Provider calls, cache storage, and external dependencies remain outside domain/application rules.
 
 ## Next step
-Await S3 review and merge; then start S4 market-data port/adapter work.
+After S4 merges, read the checklist and begin S5 fundamentals/news ports and adapters.
 
 ## Pointers
 - [Stage checklist](../docs/checklist/v1-checklist.md)
-- [Domain model LLD](../docs/architecture/lld/domain-model.md)
-- [Backend skeleton LLD](../docs/architecture/lld/backend-skeleton.md)
+- [Market data LLD](../docs/architecture/lld/market-data.md)
 - [Core and API foundations LLD](../docs/architecture/lld/core-and-api-foundations.md)
-- [Evidence-first domain ADR](../docs/architecture/adr/0007-evidence-first-domain-model.md)
+- [Domain model LLD](../docs/architecture/lld/domain-model.md)
+- [Market data ADR](../docs/architecture/adr/0008-market-data-strategy.md)
 - [Technology stack](../docs/stack/README.md)
-- [Engineering workflow](../docs/engineering/workflow.md)

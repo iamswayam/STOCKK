@@ -1,13 +1,13 @@
 # Clean Architecture
 
-STOCKK keeps business rules independent from web and provider frameworks. The backend now includes core API foundations and a pure domain model; provider adapters and research workflows remain future work.
+STOCKK keeps business rules independent from web and provider frameworks. The backend includes core API foundations, an immutable domain model, and the S4 read-only market-data slice.
 
 ## Layers
 
 | Layer | Responsibility | May depend on |
 |---|---|---|
 | Domain | Immutable market/news values, evidence provenance, and evidence-backed findings/reports | Python standard library and domain modules only |
-| Application | Use cases and ports for data, LLM, and persistence needs | Domain |
+| Application | Use cases and ports for market data, LLM, and persistence needs | Domain |
 | Agents | Workflow orchestration and bounded tool selection | Application and domain contracts |
 | Infrastructure | Provider, database, cache, and LLM adapters | Application ports and domain types |
 | Interfaces | HTTP/API boundary, input validation, and problem-details mapping | Application/domain contracts, shared core, FastAPI |
@@ -20,6 +20,11 @@ Dependencies point inward: `domain <- application <- agents/infrastructure/inter
 Domain errors belong in `domain/errors.py`, application errors in `application/errors.py`, and HTTP problem mapping only in `interfaces/api/errors.py`; inner errors do not depend on HTTP.
 
 Domain objects enforce their invariants at construction. Evidence IDs are deterministic, and a research report cannot contain uncited finding references or unrelated non-news evidence.
+
+The market-data port returns `Sourced[T]`, retaining provider, retrieval timestamp, and cache
+provenance. Infrastructure implements it with Yahoo Finance behind throttling and SQLite caching;
+application use cases turn quotes into domain evidence. Yahoo-specific symbols and serialization
+remain in infrastructure.
 
 ```mermaid
 flowchart LR
