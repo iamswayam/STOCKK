@@ -6,3 +6,5 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0002 — Stage workflow and context-window memory](./0002-workflow-and-context-window.md)
 - [0003 — Tooling and quality gates](./0003-tooling-and-quality-gates.md)
 - [0004 — Authorship policy](./0004-authorship-policy.md)
+- [0005 — Configuration, logging, and error placement](./0005-config-logging-errors.md)
+- [0006 — Zero-cost provider policy](./0006-zero-cost-policy.md)

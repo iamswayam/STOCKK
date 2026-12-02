@@ -10,6 +10,7 @@
 
 - [ ] Relevant items in `docs/checklist/v1-checklist.md` are updated and annotated.
 - [ ] No AI/co-author trailers in commits.
+- [ ] No paid services introduced.
 
 ## Context log added?
 
