@@ -10,6 +10,8 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "structlog>=26.1.0",
     "uvicorn>=0.55.0",
 ]
 
@@ -49,6 +51,7 @@ mypy_path = "src"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = ["-ra", "--strict-config", "--strict-markers"]
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
@@ -148,3 +151,17 @@ name = "Domain does not depend on core"
 type = "forbidden"
 source_modules = ["stockk.domain"]
 forbidden_modules = ["stockk.core"]
+
+[[tool.importlinter.contracts]]
+name = "Core does not depend on other layers"
+type = "forbidden"
+source_modules = ["stockk.core"]
+forbidden_modules = [
+    "stockk.domain",
+    "stockk.application",
+    "stockk.agents",
+    "stockk.infrastructure",
+    "stockk.interfaces",
+    "stockk.bootstrap",
+    "stockk.main",
+]
