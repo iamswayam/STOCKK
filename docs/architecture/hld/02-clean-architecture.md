@@ -1,6 +1,6 @@
 # Clean Architecture
 
-STOCKK keeps business rules independent from web and provider frameworks. The backend includes core API foundations, an immutable domain model, and the S4 read-only market-data slice.
+STOCKK keeps business rules independent from web and provider frameworks. The backend includes core API foundations, an immutable domain model, and S5 read-only market-data, fundamentals, and news retrieval.
 
 ## Layers
 
@@ -21,10 +21,10 @@ Domain errors belong in `domain/errors.py`, application errors in `application/e
 
 Domain objects enforce their invariants at construction. Evidence IDs are deterministic, and a research report cannot contain uncited finding references or unrelated non-news evidence.
 
-The market-data port returns `Sourced[T]`, retaining provider, retrieval timestamp, and cache
-provenance. Infrastructure implements it with Yahoo Finance behind throttling and SQLite caching;
-application use cases turn quotes into domain evidence. Yahoo-specific symbols and serialization
-remain in infrastructure.
+The market-data, fundamentals, and news ports return `Sourced[T]`, retaining provider, retrieval
+timestamp, and cache provenance. Infrastructure implements Yahoo Finance behind one shared throttle
+and SQLite caching, and configured RSS retrieval behind headline-only parsing. Application use cases
+turn the sourced values into domain evidence; market-wide news has no instrument subject.
 
 ```mermaid
 flowchart LR

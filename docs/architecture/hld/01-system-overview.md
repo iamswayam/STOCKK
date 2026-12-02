@@ -12,7 +12,7 @@ STOCKK is an evidence-driven research platform for Indian equities. It is intend
 
 ## V1 scope
 
-V1 is planned to support company research using market data, financial fundamentals, and news; return a structured research report; and make supporting evidence visible for verification. The only implemented backend capability today is a FastAPI health check.
+V1 targets company research using market data, financial fundamentals, and news, with supporting evidence visible for verification. The current backend exposes health/readiness plus read-only quote, daily-history, fundamentals, and configured headline-only news routes. Research synthesis and report delivery are not implemented.
 
 ## Non-goals
 
@@ -22,7 +22,7 @@ V1 is planned to support company research using market data, financial fundament
 
 ## Main capabilities
 
-Planned capabilities are instrument lookup, retrieval of market and company information, normalization into evidence with source metadata, grounded research synthesis, and delivery of reports through an API. These capabilities are roadmap items, not current implementation claims.
+Implemented capabilities are read-only retrieval of quotes, daily history, fundamentals, and configured headlines. Planned capabilities include grounded research synthesis and report delivery; these are roadmap items, not current implementation claims.
 
 ## Context diagram
 
