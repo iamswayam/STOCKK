@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Literal
 
 import pytest
@@ -14,6 +15,12 @@ def clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "STOCKK_ENVIRONMENT",
         "STOCKK_LOG_LEVEL",
         "STOCKK_LOG_FORMAT",
+        "STOCKK_MARKET_DATA_CACHE_PATH",
+        "STOCKK_QUOTE_TTL_SECONDS",
+        "STOCKK_HISTORY_TTL_SECONDS",
+        "STOCKK_PROVIDER_MIN_INTERVAL_SECONDS",
+        "STOCKK_PROVIDER_MAX_RETRIES",
+        "STOCKK_PROVIDER_COOLDOWN_SECONDS",
     ):
         monkeypatch.delenv(name, raising=False)
     get_settings.cache_clear()
@@ -28,6 +35,12 @@ def test_settings_defaults() -> None:
     assert settings.environment == "development"
     assert settings.log_level == "INFO"
     assert settings.log_format == "console"
+    assert settings.market_data_cache_path == Path(".cache/stockk/market_data.sqlite")
+    assert settings.quote_ttl_seconds == 60
+    assert settings.history_ttl_seconds == 21600
+    assert settings.provider_min_interval_seconds == 1.0
+    assert settings.provider_max_retries == 2
+    assert settings.provider_cooldown_seconds == 60
 
 
 def test_environment_variables_override_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
