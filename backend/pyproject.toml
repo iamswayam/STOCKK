@@ -10,34 +10,24 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.0",
-    "httpx>=0.29.0",
-    "kotakneoapi>=3.0.13",
-    "langchain>=1.5.2",
-    "langchain-google-genai>=4.5.3",
-    "langchain-groq>=1.2.1",
-    "langgraph>=1.2.24",
-    "numpy>=2.4.6",
-    "pandas>=2.3.3",
-    "psycopg[binary]>=3.3.9",
-    "pydantic>=2.14.4",
-    "pydantic-settings>=2.16.3",
-    "python-dotenv>=1.2.4",
-    "sqlalchemy>=2.1.9",
-    "uvicorn[standard]>=0.55.0",
+    "uvicorn>=0.55.0",
 ]
-
-[project.scripts]
-stockk = "stockk:main"
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "stockk"
+module-root = "src"
+
 [dependency-groups]
 dev = [
-    "pyright>=1.1.414",
+    "httpx>=0.29.0",
+    "import-linter>=2.3",
+    "mypy>=1.15.0",
+    "pre-commit>=4.2.0",
     "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
 ]
@@ -48,21 +38,17 @@ target-version = "py312"
 src = ["src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "C4", "PT", "RUF"]
 
-[tool.pyright]
-pythonVersion = "3.12"
-typeCheckingMode = "strict"
-include = ["src", "tests"]
-exclude = [".venv", "build", "dist"]
-venvPath = "."
-venv = ".venv"
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-asyncio_mode = "auto"
-addopts = "-ra"
+addopts = ["-ra", "--strict-config", "--strict-markers"]
 
 [tool.coverage.run]
 branch = true
@@ -71,4 +57,94 @@ omit = ["tests/*"]
 
 [tool.coverage.report]
 show_missing = true
-skip_covered = true
+fail_under = 90
+
+[tool.importlinter]
+root_package = "stockk"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layer dependencies"
+type = "layers"
+layers = [
+    "stockk.bootstrap : stockk.main",
+    "stockk.interfaces",
+    "stockk.agents | stockk.infrastructure",
+    "stockk.application",
+    "stockk.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Interfaces do not depend on infrastructure"
+type = "forbidden"
+source_modules = ["stockk.interfaces"]
+forbidden_modules = ["stockk.infrastructure"]
+
+[[tool.importlinter.contracts]]
+name = "Domain and application stay framework independent"
+type = "forbidden"
+source_modules = ["stockk.domain", "stockk.application"]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "langchain",
+    "langchain_core",
+    "langchain_google_genai",
+    "langchain_groq",
+    "langgraph",
+    "httpx",
+    "sqlalchemy",
+]
+
+[[tool.importlinter.contracts]]
+name = "Agents do not import LangChain"
+type = "forbidden"
+source_modules = ["stockk.agents"]
+forbidden_modules = [
+    "langchain",
+    "langchain_core",
+    "langchain_google_genai",
+    "langchain_groq",
+]
+
+[[tool.importlinter.contracts]]
+name = "LangGraph is limited to agents and bootstrap"
+type = "forbidden"
+source_modules = ["stockk"]
+forbidden_modules = ["langgraph"]
+ignore_imports = [
+    "stockk.agents -> langgraph",
+    "stockk.agents.** -> langgraph",
+    "stockk.bootstrap -> langgraph",
+    "stockk.bootstrap.** -> langgraph",
+]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "LangChain is limited to infrastructure"
+type = "forbidden"
+source_modules = ["stockk"]
+forbidden_modules = [
+    "langchain",
+    "langchain_core",
+    "langchain_google_genai",
+    "langchain_groq",
+]
+ignore_imports = [
+    "stockk.infrastructure -> langchain",
+    "stockk.infrastructure.** -> langchain",
+    "stockk.infrastructure -> langchain_core",
+    "stockk.infrastructure.** -> langchain_core",
+    "stockk.infrastructure -> langchain_google_genai",
+    "stockk.infrastructure.** -> langchain_google_genai",
+    "stockk.infrastructure -> langchain_groq",
+    "stockk.infrastructure.** -> langchain_groq",
+]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on core"
+type = "forbidden"
+source_modules = ["stockk.domain"]
+forbidden_modules = ["stockk.core"]
