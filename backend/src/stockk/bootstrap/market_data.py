@@ -28,6 +28,7 @@ def build_market_data(
         cache,
         quote_ttl_seconds=settings.quote_ttl_seconds,
         history_ttl_seconds=settings.history_ttl_seconds,
+        fundamentals_ttl_seconds=settings.fundamentals_ttl_seconds,
     )
     probe: ReadinessProbe = MarketDataCacheReadinessProbe(cache)
     return cached_provider, (probe,)

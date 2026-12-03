@@ -4,12 +4,14 @@ import asyncio
 import random
 from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime, timedelta
-from typing import TypeVar
+from typing import Protocol, TypeVar
 
 import structlog
 
 from stockk.application.errors import ExternalServiceUnavailableError, ProviderRateLimitedError
+from stockk.application.ports.fundamentals import FundamentalsProvider
 from stockk.application.ports.market_data import MarketDataProvider, Sourced
+from stockk.domain.market.fundamentals import FundamentalsSnapshot
 from stockk.domain.market.instrument import Instrument
 from stockk.domain.market.price_bar import PriceBar
 from stockk.domain.market.quote import Quote
@@ -17,6 +19,9 @@ from stockk.domain.validation import require_utc
 
 T = TypeVar("T")
 _logger = structlog.get_logger(__name__)
+
+
+class _YahooProvider(MarketDataProvider, FundamentalsProvider, Protocol): ...
 
 
 def _utc_now() -> datetime:
@@ -30,7 +35,7 @@ async def _async_sleep(seconds: float) -> None:
 class ThrottledMarketDataProvider(MarketDataProvider):
     def __init__(
         self,
-        provider: MarketDataProvider,
+        provider: _YahooProvider,
         *,
         min_interval_seconds: float,
         max_retries: int,
@@ -59,6 +64,9 @@ class ThrottledMarketDataProvider(MarketDataProvider):
         self, instrument: Instrument, start: date, end: date
     ) -> Sourced[tuple[PriceBar, ...]]:
         return await self._execute(lambda: self._provider.get_price_history(instrument, start, end))
+
+    async def get_fundamentals(self, instrument: Instrument) -> Sourced[FundamentalsSnapshot]:
+        return await self._execute(lambda: self._provider.get_fundamentals(instrument))
 
     async def _execute(self, operation: Callable[[], Awaitable[T]]) -> T:
         async with self._semaphore:

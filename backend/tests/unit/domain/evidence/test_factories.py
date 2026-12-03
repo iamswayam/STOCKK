@@ -78,13 +78,19 @@ def test_from_news_item_builds_headline_only_evidence() -> None:
     assert "Results released" in result.summary
 
 
-def test_from_news_item_requires_subject_for_instrument_evidence() -> None:
+def test_from_news_item_uses_optional_instrument_as_evidence_subject() -> None:
     item = NewsItem("Market update", "https://example.test", "Publisher", AS_OF)
-    with pytest.raises(InvalidValueError, match="subject instrument"):
-        from_news_item(item, SOURCE, RETRIEVED)
-    market_news = from_news_item(item, SOURCE, RETRIEVED, subject=STOCK)
-    assert market_news.subject == STOCK
+    market_news = from_news_item(item, SOURCE, RETRIEVED)
+    assert market_news.subject is None
     assert market_news.kind is EvidenceKind.NEWS
+    assert "Market-wide" in market_news.summary
+
+    instrument_news = from_news_item(
+        NewsItem("Results released", "https://example.test/results", "Publisher", AS_OF, STOCK),
+        SOURCE,
+        RETRIEVED,
+    )
+    assert instrument_news.subject == STOCK
 
 
 def test_from_indicator_records_inputs_and_value() -> None:

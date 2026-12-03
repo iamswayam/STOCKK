@@ -1,0 +1,107 @@
+# STOCKK Changelog
+
+This log records product capabilities in plain English.
+Newest versions appear first; open a feature link for details.
+Limits and missing data are stated rather than hidden.
+
+## v0.5.0 — Company facts and market headlines · 2026-12-03, IST · Stage 5 (PR #5)
+
+> You can request selected company figures and recent headlines, when an approved news source is configured.
+
+**What you can do now**
+- You can view company financial figures and request company-specific or market-wide headlines. → [Company facts](features/backend/data/fundamentals.md) · [Market headlines](features/backend/data/market-news.md)
+
+**New**
+- **Company facts** — View selected financial figures with missing values clearly marked. → [Company facts](features/backend/data/fundamentals.md)
+- **Market headlines** — Request recent headlines by company or across the market, with source links. → [Market headlines](features/backend/data/market-news.md)
+
+**Improved**
+- **Source notes** — Market-wide headlines can now be cited without attaching them to a company. → [Source notes](features/backend/research/evidence-records.md)
+- **Saved results** — Repeat requests can reuse saved company figures and headlines. → [Saved results](features/backend/data/smart-caching.md)
+- **Source protection** — All Yahoo requests now share one safety limit. → [Source protection](features/backend/data/rate-limit-protection.md)
+- **Settings** — You can configure how long new figures and headlines are reused. → [Settings](features/backend/foundation/settings.md)
+
+**Good to know**
+- News includes titles and links only. No evaluated feed met the terms check for default use. → [Market headlines](features/backend/data/market-news.md)
+- Yahoo does not provide a reliable date for its fundamentals snapshot; values may be missing or delayed. → [Company facts](features/backend/data/fundamentals.md)
+
+## v0.4.0 — Live prices and history · 2026-12-03, IST · Stage 4 (PR #4)
+
+> You can look up a company's latest available price and its recent daily price history.
+
+**What you can do now**
+- You can request read-only prices and daily history for NSE and BSE instruments. → [Live quotes](features/backend/data/live-quotes.md) · [Price history](features/backend/data/price-history.md)
+
+**New**
+- **Live quotes** — View a recent price, its previous close, and trading volume. → [Live quotes](features/backend/data/live-quotes.md)
+- **Price history** — Review daily prices over a chosen date range. → [Price history](features/backend/data/price-history.md)
+
+**Improved**
+- **Saved results** — Recent prices and history can be reused, including older results during a temporary source outage. → [Saved results](features/backend/data/smart-caching.md)
+- **Source protection** — Requests are spaced out and paused after a source rate limit. → [Source protection](features/backend/data/rate-limit-protection.md)
+- **Settings** — Price and history retention can be adjusted. → [Settings](features/backend/foundation/settings.md)
+
+**Good to know**
+- Yahoo Finance is unofficial and may delay, omit, or limit data. → [Live quotes](features/backend/data/live-quotes.md)
+- Prices are for research only; STOCKK does not place orders or give investment advice. → [Live quotes](features/backend/data/live-quotes.md)
+
+## v0.3.0 — Research data with traceable sources · 2026-12-03, IST · Stage 3 (PR #3)
+
+> STOCKK can represent company facts and research statements with links to their supporting information.
+
+**New**
+- **Trusted data types** — Company, price, financial, and headline values have clear shapes. → [Trusted data types](features/backend/research/trusted-data-types.md)
+- **Source notes** — Facts can carry their source and a stable reference for later checking. → [Source notes](features/backend/research/evidence-records.md)
+- **Research records** — Findings can refer only to information included with the report. → [Research records](features/backend/research/research-reports.md)
+
+**Good to know**
+- These records do not yet create or display a finished research report. → [Research records](features/backend/research/research-reports.md)
+- News records contain headlines and links, not article text. → [Source notes](features/backend/research/evidence-records.md)
+
+## v0.2.0 — Clearer service status and errors · 2026-12-03, IST · Stage 2 (PR #2)
+
+> You can check whether the service is ready and receive a clear request reference when something fails.
+
+**What you can do now**
+- You can check basic service health and local readiness. → [Health and readiness](features/backend/api/health-and-readiness.md)
+
+**New**
+- **Health and readiness** — Separate checks show whether the service responds and its local dependencies are ready. → [Health and readiness](features/backend/api/health-and-readiness.md)
+- **Request tracking** — A request reference is returned so a problem can be followed through logs. → [Request tracking](features/backend/api/request-tracking.md)
+- **Friendly errors** — Failures use a consistent response without exposing private details. → [Friendly errors](features/backend/api/friendly-errors.md)
+- **Settings** — You can configure the service environment and logging behavior. → [Settings](features/backend/foundation/settings.md)
+- **Logging** — Service events are recorded in structured, readable form. → [Logging](features/backend/foundation/logging.md)
+
+**Improved**
+- **Work rules** — The project records a zero-cost rule for external services. → [Work rules](features/engineering/work-rules.md)
+
+## v0.1.0 — A stronger engineering foundation · 2026-12-03, IST · Stage 1 (PR #1)
+
+> The project now has automatic checks that help keep changes consistent and dependable.
+
+**New**
+- **Architecture guardrails** — Clear boundaries help keep the core independent from web and provider tools. → [Architecture guardrails](features/engineering/architecture-guardrails.md)
+- **Automated checks** — Changes are checked for style, types, tests, and dependency boundaries. → [Automated checks](features/engineering/automated-checks.md)
+
+**Improved**
+- **Work rules** — Stage branches and owner-only commits are part of the project workflow. → [Work rules](features/engineering/work-rules.md)
+
+**Good to know**
+- These checks improve the development process; they do not add market research features by themselves. → [Automated checks](features/engineering/automated-checks.md)
+
+## v0.0.1 — A starting point for STOCKK · 2026-12-02, IST · Stage 0 (direct commit)
+
+> You can check whether the initial service responds.
+
+**What you can do now**
+- You can call the basic health check. → [Health and readiness](features/backend/api/health-and-readiness.md)
+
+**New**
+- **Health and readiness** — The initial service has a simple response check. → [Health and readiness](features/backend/api/health-and-readiness.md)
+- **Project notes** — A short handoff explains the current stage and what comes next. → [Project notes](features/engineering/ai-memory.md)
+- **Project documents** — The project starts with a staged plan and design notes. → [Project documents](features/engineering/project-docs.md)
+- **Work rules** — The stages are kept separate so each change stays focused. → [Work rules](features/engineering/work-rules.md)
+- **Architecture guardrails** — The project begins with clear boundaries for future code. → [Architecture guardrails](features/engineering/architecture-guardrails.md)
+
+**Good to know**
+- The service initially provides only a health check; market data and research are added in later stages. → [Health and readiness](features/backend/api/health-and-readiness.md)

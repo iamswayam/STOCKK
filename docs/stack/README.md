@@ -9,7 +9,9 @@ This index records each technology's purpose, exact location, stage, and status.
 | pydantic-settings | Environment-backed immutable settings | `backend/src/stockk/core/config.py` | S2 | In use |
 | Pydantic (transitive) | Settings field validation | `backend/src/stockk/core/config.py` | S2 | Transitive dependency |
 | structlog | Structured application and stdlib logging | `backend/src/stockk/core/logging.py` | S2 | In use |
-| yfinance | Unofficial read-only quote and daily-history source | `backend/src/stockk/infrastructure/market_data/` | S4 | Integrated behind the market-data port; may break or rate-limit |
+| yfinance | Unofficial read-only quote, history, and fundamentals source | `backend/src/stockk/infrastructure/market_data/` | S4-S5 | Integrated behind application ports; may break or rate-limit |
+| HTTPX | Async HTTP for configured news feeds | `backend/src/stockk/infrastructure/news/` | S5 | Runtime dependency; explicit timeouts, redirect cap, response-size cap |
+| defusedxml | Safe RSS/Atom XML parsing | `backend/src/stockk/infrastructure/news/` | S5 | Runtime dependency; rejects dangerous entity declarations |
 | sqlite3 | Local market-data cache and readiness probe | `backend/src/stockk/infrastructure/market_data/cache.py` | S4 | Python standard library |
 | uv | Dependency management and package build | `backend/pyproject.toml`, `backend/uv.lock` | S0-S1 | In use |
 | Ruff | Lint and format | `backend/pyproject.toml`, `.pre-commit-config.yaml` | S1 | Configured |
@@ -21,11 +23,10 @@ This index records each technology's purpose, exact location, stage, and status.
 
 ## Planned (not yet introduced)
 
-The following packages were removed from direct runtime or development declarations because no S1 application code used them. Their intended stages are tentative until the relevant stage checklist and ADR are implemented. HTTPX is a development-only ASGI test transport; Uvicorn remains a runtime dependency without its unused `standard` extra.
+The following packages were removed from direct runtime or development declarations because no S1 application code used them. Their intended stages are tentative until the relevant stage checklist and ADR are implemented. Uvicorn remains a runtime dependency without its unused `standard` extra.
 
 | Package | Intended purpose | Intended stage |
 |---|---|---|
-| `httpx` | ASGI transport for local HTTP tests; development dependency in S1 | S1 |
 | `kotakneoapi` | Optional read-only portfolio context; no order execution | S9 |
 | `langchain` | LLM provider integration behind infrastructure adapters | S6 |
 | `langchain-google-genai` | Candidate Gemini adapter | S6 |

@@ -10,3 +10,6 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0006 — Zero-cost provider policy](./0006-zero-cost-policy.md)
 - [0007 — Evidence-first domain model](./0007-evidence-first-domain-model.md)
 - [0008 — Market data strategy](./0008-market-data-strategy.md)
+- [0009 — Optional evidence subject](./0009-optional-evidence-subject.md)
+- [0010 — Fundamentals and news strategy](./0010-fundamentals-and-news-strategy.md)
+- [0011 — Product changelog](./0011-product-changelog.md)

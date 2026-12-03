@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; partially superseded by [ADR 0009](./0009-optional-evidence-subject.md) for optional market-wide NEWS subjects.
 
 ## Context
 

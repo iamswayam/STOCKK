@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from stockk.domain.errors import InvalidValueError
 from stockk.domain.evidence.evidence import Evidence, EvidenceKind, EvidenceValue
 from stockk.domain.evidence.source import SourceRef
 from stockk.domain.market.fundamentals import FundamentalsSnapshot
@@ -71,11 +70,7 @@ def from_news_item(
     item: NewsItem,
     source: SourceRef,
     retrieved_at: datetime,
-    subject: Instrument | None = None,
 ) -> Evidence:
-    evidence_subject = item.instrument or subject
-    if evidence_subject is None:
-        raise InvalidValueError("A subject instrument is required to create news evidence.")
     data: tuple[tuple[str, EvidenceValue], ...] = (
         ("published_at", item.published_at.isoformat()),
         ("publisher", item.publisher),
@@ -84,11 +79,15 @@ def from_news_item(
     )
     return Evidence(
         kind=EvidenceKind.NEWS,
-        subject=evidence_subject,
+        subject=item.instrument,
         source=source,
         as_of=item.published_at,
         retrieved_at=retrieved_at,
-        summary=f"News headline for {evidence_subject.symbol}: {item.title}",
+        summary=(
+            f"News headline for {item.instrument.symbol}: {item.title}"
+            if item.instrument is not None
+            else f"Market-wide news headline: {item.title}"
+        ),
         data=data,
     )
 

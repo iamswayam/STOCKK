@@ -17,22 +17,16 @@ import structlog
 from stockk.application.ports.market_data import Sourced
 from stockk.domain.errors import InvalidValueError
 from stockk.domain.evidence.source import SourceRef
+from stockk.domain.market.fundamentals import FundamentalsSnapshot
 from stockk.domain.market.instrument import Exchange, Instrument
 from stockk.domain.market.price_bar import PriceBar
 from stockk.domain.market.quote import Quote
+from stockk.domain.news.news_item import NewsItem
 from stockk.domain.validation import require_utc
+from stockk.infrastructure.caching.cache_aside import CacheEntry
 
 T = TypeVar("T")
 _logger = structlog.get_logger(__name__)
-
-
-@dataclass(frozen=True, slots=True)
-class CacheEntry[T]:
-    sourced: Sourced[T]
-    expires_at: datetime
-
-    def is_fresh(self, now: datetime) -> bool:
-        return self.expires_at > require_utc(now, "now")
 
 
 class SQLiteMarketDataCache:
@@ -86,6 +80,60 @@ class SQLiteMarketDataCache:
             instrument.key,
             params,
             self._encode_history(instrument, sourced.value),
+            sourced,
+            ttl_seconds,
+        )
+
+    async def get_fundamentals(
+        self, instrument: Instrument
+    ) -> CacheEntry[FundamentalsSnapshot] | None:
+        return await asyncio.to_thread(
+            self._read,
+            "fundamentals",
+            instrument.key,
+            "",
+            self._decode_fundamentals,
+        )
+
+    async def store_fundamentals(
+        self, sourced: Sourced[FundamentalsSnapshot], ttl_seconds: int
+    ) -> None:
+        await asyncio.to_thread(
+            self._store,
+            "fundamentals",
+            sourced.value.instrument.key,
+            "",
+            self._encode_fundamentals(sourced.value),
+            sourced,
+            ttl_seconds,
+        )
+
+    async def get_news(
+        self, instrument: Instrument | None, limit: int
+    ) -> CacheEntry[tuple[NewsItem, ...]] | None:
+        instrument_key = instrument.key if instrument is not None else "MARKET"
+        return await asyncio.to_thread(
+            self._read,
+            "news",
+            instrument_key,
+            str(limit),
+            self._decode_news,
+        )
+
+    async def store_news(
+        self,
+        instrument: Instrument | None,
+        limit: int,
+        sourced: Sourced[tuple[NewsItem, ...]],
+        ttl_seconds: int,
+    ) -> None:
+        instrument_key = instrument.key if instrument is not None else "MARKET"
+        await asyncio.to_thread(
+            self._store,
+            "news",
+            instrument_key,
+            str(limit),
+            self._encode_news(sourced.value),
             sourced,
             ttl_seconds,
         )
@@ -327,6 +375,88 @@ class SQLiteMarketDataCache:
             )
         return tuple(bars)
 
+    @staticmethod
+    def _encode_fundamentals(snapshot: FundamentalsSnapshot) -> dict[str, object]:
+        fields = (
+            "market_cap",
+            "pe_ratio",
+            "pb_ratio",
+            "eps",
+            "dividend_yield",
+            "roe",
+            "debt_to_equity",
+            "revenue",
+            "net_income",
+        )
+        return {
+            "instrument": _encode_instrument(snapshot.instrument),
+            "as_of": snapshot.as_of.isoformat(),
+            "period_end": snapshot.period_end.isoformat() if snapshot.period_end else None,
+            **{
+                field: str(value) if (value := getattr(snapshot, field)) is not None else None
+                for field in fields
+            },
+        }
+
+    @staticmethod
+    def _decode_fundamentals(payload: object) -> FundamentalsSnapshot:
+        data = _mapping(payload)
+        period_end_value = data.get("period_end")
+        return FundamentalsSnapshot(
+            instrument=_decode_instrument(data.get("instrument")),
+            as_of=datetime.fromisoformat(_string(data["as_of"])),
+            period_end=(
+                date.fromisoformat(_string(period_end_value))
+                if period_end_value is not None
+                else None
+            ),
+            market_cap=_optional_decimal(data.get("market_cap")),
+            pe_ratio=_optional_decimal(data.get("pe_ratio")),
+            pb_ratio=_optional_decimal(data.get("pb_ratio")),
+            eps=_optional_decimal(data.get("eps")),
+            dividend_yield=_optional_decimal(data.get("dividend_yield")),
+            roe=_optional_decimal(data.get("roe")),
+            debt_to_equity=_optional_decimal(data.get("debt_to_equity")),
+            revenue=_optional_decimal(data.get("revenue")),
+            net_income=_optional_decimal(data.get("net_income")),
+        )
+
+    @staticmethod
+    def _encode_news(items: tuple[NewsItem, ...]) -> list[dict[str, object]]:
+        return [
+            {
+                "title": item.title,
+                "url": item.url,
+                "publisher": item.publisher,
+                "published_at": item.published_at.isoformat(),
+                "instrument": (
+                    _encode_instrument(item.instrument) if item.instrument is not None else None
+                ),
+            }
+            for item in items
+        ]
+
+    @staticmethod
+    def _decode_news(payload: object) -> tuple[NewsItem, ...]:
+        if not isinstance(payload, list):
+            raise TypeError("news cache payload must be a list")
+        items: list[NewsItem] = []
+        for item in cast(list[object], payload):
+            row = _mapping(item)
+            raw_instrument = row.get("instrument")
+            items.append(
+                NewsItem(
+                    title=_string(row["title"]),
+                    url=_string(row["url"]),
+                    publisher=_string(row["publisher"]),
+                    published_at=datetime.fromisoformat(_string(row["published_at"])),
+                    instrument=(
+                        _decode_instrument(raw_instrument) if raw_instrument is not None else None
+                    ),
+                )
+            )
+        return tuple(items)
+
 
 @dataclass(frozen=True, slots=True)
 class MarketDataCacheReadinessProbe:
@@ -383,6 +513,12 @@ def _decimal(value: object) -> Decimal:
         return Decimal(value)
     except InvalidOperation as exc:
         raise ValueError("cache Decimal value expected") from exc
+
+
+def _optional_decimal(value: object) -> Decimal | None:
+    if value is None:
+        return None
+    return _decimal(value)
 
 
 def _integer(value: object) -> int:

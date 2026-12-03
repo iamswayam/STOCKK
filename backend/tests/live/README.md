@@ -1,4 +1,4 @@
 # Live Tests
 
-Contains explicitly invoked checks that contact external market-data providers.
-The default test run excludes this folder's `live` marker; run it manually only when requested.
+Contains explicitly invoked checks that contact external market-data and configured RSS sources.
+The default test run excludes this folder's `live` marker; run one selected smoke test once when requested.

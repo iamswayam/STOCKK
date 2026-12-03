@@ -20,7 +20,7 @@ SOURCE = SourceRef("market-data")
 def evidence(
     *,
     kind: EvidenceKind = EvidenceKind.QUOTE,
-    subject: Instrument = STOCK,
+    subject: Instrument | None = STOCK,
     data: tuple[tuple[str, str | int | Decimal | bool | None], ...] = (("price", Decimal("10")),),
     summary: str = "TCS last price is 10.",
     retrieved_at: datetime = NOW,
@@ -117,6 +117,18 @@ def test_report_accepts_news_for_a_different_instrument() -> None:
         summary="Market-wide headline.",
     )
     accepted = report(findings=(finding((news.id,)),), evidence_items=(news,))
+    assert accepted.evidence_for(accepted.findings[0]) == (news,)
+
+
+def test_report_accepts_market_wide_news_for_any_subject() -> None:
+    news = evidence(
+        kind=EvidenceKind.NEWS,
+        subject=None,
+        data=(("title", "Market update"),),
+        summary="Market-wide headline.",
+    )
+    accepted = report(findings=(finding((news.id,)),), evidence_items=(news,))
+    assert accepted.subject == STOCK
     assert accepted.evidence_for(accepted.findings[0]) == (news,)
 
 

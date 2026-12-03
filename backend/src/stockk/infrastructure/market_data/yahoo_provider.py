@@ -10,9 +10,11 @@ from stockk.application.errors import (
     NotFoundError,
     ProviderRateLimitedError,
 )
+from stockk.application.ports.fundamentals import FundamentalsProvider
 from stockk.application.ports.market_data import MarketDataProvider, Sourced
 from stockk.domain.errors import InvalidValueError
 from stockk.domain.evidence.source import SourceRef
+from stockk.domain.market.fundamentals import FundamentalsSnapshot
 from stockk.domain.market.instrument import Instrument
 from stockk.domain.market.price_bar import PriceBar
 from stockk.domain.market.quote import Quote
@@ -48,7 +50,7 @@ def _as_volume(value: object) -> int:
     return int(volume)
 
 
-class YahooMarketDataProvider(MarketDataProvider):
+class YahooMarketDataProvider(MarketDataProvider, FundamentalsProvider):
     name = "yfinance"
 
     def __init__(
@@ -135,3 +137,60 @@ class YahooMarketDataProvider(MarketDataProvider):
             retrieved_at=self._clock(),
             from_cache=False,
         )
+
+    async def get_fundamentals(self, instrument: Instrument) -> Sourced[FundamentalsSnapshot]:
+        symbol = to_yahoo_symbol(instrument)
+        try:
+            data = await asyncio.to_thread(self._gateway.fetch_fundamentals, symbol)
+        except YahooRateLimitError as exc:
+            raise ProviderRateLimitedError() from exc
+        except YahooNoDataError as exc:
+            raise NotFoundError() from exc
+        except Exception as exc:
+            raise ExternalServiceUnavailableError() from exc
+
+        try:
+            now = self._clock()
+            values = {
+                field: _fundamental_decimal(data, key, as_ratio=as_ratio)
+                for field, key, as_ratio in (
+                    ("market_cap", "marketCap", False),
+                    ("pe_ratio", "trailingPE", False),
+                    ("pb_ratio", "priceToBook", False),
+                    ("eps", "trailingEps", False),
+                    ("dividend_yield", "dividendYield", False),
+                    ("roe", "returnOnEquity", False),
+                    ("debt_to_equity", "debtToEquity", True),
+                    ("revenue", "totalRevenue", False),
+                    ("net_income", "netIncomeToCommon", False),
+                )
+            }
+            if all(value is None for value in values.values()):
+                raise NotFoundError()
+            snapshot = FundamentalsSnapshot(
+                instrument=instrument,
+                as_of=now,
+                period_end=None,
+                **values,
+            )
+        except NotFoundError:
+            raise
+        except (InvalidValueError, KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ExternalServiceUnavailableError() from exc
+        return Sourced(
+            value=snapshot,
+            source=SourceRef(
+                provider=self.name,
+                url=f"https://finance.yahoo.com/quote/{symbol}/key-statistics",
+            ),
+            retrieved_at=now,
+            from_cache=False,
+        )
+
+
+def _fundamental_decimal(data: dict[str, object], key: str, *, as_ratio: bool) -> Decimal | None:
+    value = data.get(key)
+    if value is None:
+        return None
+    converted = _as_decimal(value)
+    return converted / Decimal("100") if as_ratio else converted

@@ -9,7 +9,9 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "defusedxml>=0.7.1",
     "fastapi>=0.165.0",
+    "httpx>=0.29.0",
     "pydantic-settings>=2.16.3",
     "structlog>=26.1.0",
     "uvicorn>=0.55.0",
@@ -26,7 +28,6 @@ module-root = "src"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "import-linter>=2.3",
     "mypy>=1.15.0",
     "pre-commit>=4.2.0",
@@ -57,6 +58,10 @@ markers = ["live: performs an explicitly requested live provider smoke test"]
 
 [[tool.mypy.overrides]]
 module = ["yfinance.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["defusedxml", "defusedxml.*"]
 ignore_missing_imports = true
 
 [tool.coverage.run]
@@ -203,5 +208,18 @@ ignore_imports = [
     "stockk.infrastructure.** -> pandas",
     "stockk.infrastructure -> numpy",
     "stockk.infrastructure.** -> numpy",
+]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "HTTP and XML parsing packages stay in infrastructure"
+type = "forbidden"
+source_modules = ["stockk"]
+forbidden_modules = ["httpx", "defusedxml"]
+ignore_imports = [
+    "stockk.infrastructure -> httpx",
+    "stockk.infrastructure.** -> httpx",
+    "stockk.infrastructure -> defusedxml",
+    "stockk.infrastructure.** -> defusedxml",
 ]
 unmatched_ignore_imports_alerting = "none"
