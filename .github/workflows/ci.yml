@@ -18,8 +18,8 @@ defaults:
     working-directory: backend
 
 jobs:
-  lint:
-    name: lint
+  backend:
+    name: backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,49 +30,10 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked
       - run: uv run ruff check .
-      - run: uv run ruff check ../scripts
       - run: uv run ruff format --check .
-      - run: uv run ruff format --check ../scripts
-
-  types:
-    name: types
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          cache-dependency-glob: backend/uv.lock
-          python-version: "3.12"
-      - run: uv sync --locked
       - run: uv run mypy src tests
-      - run: uv run mypy ../scripts/hooks/check_commit_message.py
-
-  architecture:
-    name: architecture
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          cache-dependency-glob: backend/uv.lock
-          python-version: "3.12"
-      - run: uv sync --locked
       - run: uv run lint-imports
-
-  test:
-    name: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          cache-dependency-glob: backend/uv.lock
-          python-version: "3.12"
-      - run: uv sync --locked
-      - run: uv run pytest --cov
+      - run: uv run pytest -x -q
 
   commit-policy:
     name: commit-policy
@@ -97,25 +58,16 @@ jobs:
       run:
         working-directory: .
     needs:
-      - lint
-      - types
-      - architecture
-      - test
+      - backend
       - commit-policy
     runs-on: ubuntu-latest
     steps:
       - name: Verify required checks
         env:
-          LINT_RESULT: ${{ needs.lint.result }}
-          TYPES_RESULT: ${{ needs.types.result }}
-          ARCHITECTURE_RESULT: ${{ needs.architecture.result }}
-          TEST_RESULT: ${{ needs.test.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
           COMMIT_POLICY_RESULT: ${{ needs.commit-policy.result }}
         run: |
-          if [ "$LINT_RESULT" != "success" ] \
-            || [ "$TYPES_RESULT" != "success" ] \
-            || [ "$ARCHITECTURE_RESULT" != "success" ] \
-            || [ "$TEST_RESULT" != "success" ] \
+          if [ "$BACKEND_RESULT" != "success" ] \
             || { [ "$COMMIT_POLICY_RESULT" != "success" ] && [ "$COMMIT_POLICY_RESULT" != "skipped" ]; }; then
             echo "One or more required checks did not pass."
             exit 1

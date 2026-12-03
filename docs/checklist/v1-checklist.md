@@ -2,6 +2,10 @@
 
 Complete only the current stage. Each task should be evidenced in its pull request and context log.
 
+## R0 — Lean rules
+
+- [x] R0.1 Replace heavyweight working rules and simplify backend CI/config - _done, 2026-12-04_
+
 ## S0 — Foundation
 
 - [x] S0.1 Establish repository governance and pull request guidance - _done, 2026-12-02_
@@ -75,3 +79,15 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 - [ ] S9.2 Persist reports with evidence provenance - _not started_
 - [ ] S9.3 Add user-provided portfolio context without broker execution - _not started_
 - [ ] S9.4 Test access boundaries, migrations, and persistence behavior - _not started_
+
+## L1 — Live data (planned)
+
+- [ ] L1.1 Add owner-approved Kotak Neo login with TOTP typed once per day.
+- [ ] L1.2 Stream live quotes over SSE; search symbols from the broker scrip list.
+- [ ] L1.3 Keep Yahoo as fallback; research remains read-only.
+
+## L2 — Terminal UI (planned)
+
+- [ ] L2.1 Rebuild as a lean single-page Preact interface with plain CSS and no router/component kit.
+- [ ] L2.2 Use one Source Sans 3 font family with tabular figures and Light/Dark themes.
+- [ ] L2.3 Keep production JavaScript below 40 KB.

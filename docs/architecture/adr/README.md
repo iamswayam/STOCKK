@@ -13,3 +13,4 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0009 — Optional evidence subject](./0009-optional-evidence-subject.md)
 - [0010 — Fundamentals and news strategy](./0010-fundamentals-and-news-strategy.md)
 - [0011 — Product changelog](./0011-product-changelog.md)
+- [0012 — Lean working rules](./0012-lean-working-rules.md)
