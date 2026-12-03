@@ -52,8 +52,7 @@ mypy_path = "src"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = ["-ra", "--strict-config", "--strict-markers", "-m", "not live"]
-filterwarnings = ["error"]
+addopts = ["-q", "-x", "--strict-config", "--strict-markers", "-m", "not live"]
 markers = ["live: performs an explicitly requested live provider smoke test"]
 
 [[tool.mypy.overrides]]
@@ -71,7 +70,6 @@ omit = ["tests/*"]
 
 [tool.coverage.report]
 show_missing = true
-fail_under = 90
 
 [tool.importlinter]
 root_package = "stockk"

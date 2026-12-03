@@ -1,5 +1,7 @@
 # Feature Catalogue
 
+Frozen at v0.5.0: per-feature pages are no longer updated. From now on only changelog/CHANGELOG.md is maintained.
+
 This catalogue lists active capabilities, their first version, and their most recent improvement.
 Planned items come from the stage checklist and do not have feature pages yet.
 
