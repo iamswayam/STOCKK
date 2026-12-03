@@ -22,6 +22,8 @@ dist/
 
 # Frontend
 node_modules/
+frontend/dist/
+frontend/coverage/
 .next/
 out/
 .next/
