@@ -1,0 +1,142 @@
+.search {
+  min-width: 0;
+  width: min(100%, 38rem);
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inputWrap {
+  display: flex;
+  min-width: 0;
+  height: 42px;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+}
+
+.inputWrap:focus-within {
+  border-color: var(--color-focus);
+  box-shadow: var(--focus-ring);
+}
+
+.inputWrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.inputWrap input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+.exchange {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.exchangeItem {
+  min-width: 42px;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.exchangeItem[data-state='on'] {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+.exampleArea {
+  display: flex;
+  min-height: 28px;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.popular {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: 0.76rem;
+}
+
+.symbols {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.symbol {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.symbol:hover {
+  text-decoration: underline;
+}
+
+.message {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 540px) {
+  .form {
+    flex-wrap: wrap;
+  }
+
+  .inputWrap {
+    flex-basis: 100%;
+  }
+
+  .exampleArea {
+    display: block;
+  }
+
+  .message {
+    text-align: left;
+  }
+}

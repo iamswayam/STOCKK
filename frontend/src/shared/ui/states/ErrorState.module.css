@@ -1,0 +1,17 @@
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-loss);
+}
+
+.error p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.reference code {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+}

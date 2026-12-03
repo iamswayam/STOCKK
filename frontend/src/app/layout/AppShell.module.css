@@ -1,0 +1,128 @@
+.page {
+  min-height: 100vh;
+}
+
+.header {
+  width: min(100% - var(--space-8), var(--content-width));
+  margin: 0 auto;
+  padding: var(--space-5) 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 720;
+  letter-spacing: 0.015em;
+}
+
+.tagline {
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.headerNav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.headerNav a,
+.headerNav button,
+.footer button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.headerNav a:hover,
+.headerNav button:hover,
+.footer button:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.searchRow {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
+.main {
+  width: min(100% - var(--space-8), var(--content-width));
+  min-height: 52vh;
+  margin: 0 auto;
+  padding: var(--space-10) 0 var(--space-12);
+}
+
+.footer {
+  width: min(100% - var(--space-8), var(--content-width));
+  margin: 0 auto;
+  padding: var(--space-5) 0 var(--space-8);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  font-size: 0.82rem;
+}
+
+.footer p {
+  margin: var(--space-1) 0;
+}
+
+.footer a {
+  display: inline-block;
+  margin-top: var(--space-2);
+}
+
+.footer button {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .header,
+  .main,
+  .footer {
+    width: min(100% - var(--space-5), var(--content-width));
+  }
+
+  .headerTop {
+    align-items: flex-start;
+  }
+
+  .brand {
+    display: grid;
+    gap: 0;
+  }
+
+  .tagline {
+    max-width: 13rem;
+    font-size: 0.78rem;
+  }
+
+  .headerNav {
+    gap: var(--space-2);
+  }
+
+  .main {
+    padding: var(--space-8) 0;
+  }
+}

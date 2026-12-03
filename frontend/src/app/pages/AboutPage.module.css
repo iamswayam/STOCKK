@@ -1,0 +1,60 @@
+.article {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.article h1 {
+  max-width: 15ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-display);
+  font-weight: 520;
+  line-height: 1.08;
+}
+
+.lede {
+  margin: var(--space-5) 0 var(--space-10);
+  color: var(--color-ink-muted);
+  font-size: 1.18rem;
+  line-height: 1.6;
+}
+
+.article section {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.article h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-heading);
+  font-weight: 600;
+}
+
+.article section p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.notice {
+  padding: var(--space-5) !important;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.version {
+  margin-top: var(--space-8);
+  color: var(--color-ink-muted);
+  font-size: 0.86rem;
+}

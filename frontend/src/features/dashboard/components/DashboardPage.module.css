@@ -1,0 +1,35 @@
+.dashboard {
+  min-width: 0;
+}
+
+.intro {
+  max-width: 45rem;
+  margin-bottom: var(--space-10);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-display);
+  font-weight: 520;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.intro > p:last-child {
+  max-width: 62ch;
+  margin: var(--space-4) 0 0;
+  color: var(--color-ink-muted);
+  font-size: 1.05rem;
+}

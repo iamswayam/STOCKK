@@ -1,0 +1,12 @@
+.timestamp {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: 0.82rem;
+  cursor: help;
+}
+
+.timestamp:focus-visible {
+  border-radius: var(--radius-sm);
+}
