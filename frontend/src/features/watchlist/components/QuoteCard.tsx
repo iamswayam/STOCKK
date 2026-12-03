@@ -36,10 +36,7 @@ export function QuoteCard({ instrument, onRemove }: QuoteCardProps) {
   }
 
   if (quote.isError) {
-    const error =
-      quote.error instanceof ApiError
-        ? quote.error
-        : ApiError.network();
+    const error = quote.error instanceof ApiError ? quote.error : ApiError.network();
     return (
       <tr id={rowId}>
         <th scope="row">{instrument.symbol}</th>

@@ -9,16 +9,17 @@ describe('API client errors', () => {
   it('parses problem+json responses', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        new Response(
-          JSON.stringify({
-            title: 'Quote unavailable',
-            detail: 'Provider timed out.',
-            code: 'provider_timeout',
-            request_id: 'req-123',
-          }),
-          { status: 503, headers: { 'content-type': 'application/problem+json' } },
-        ),
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              title: 'Quote unavailable',
+              detail: 'Provider timed out.',
+              code: 'provider_timeout',
+              request_id: 'req-123',
+            }),
+            { status: 503, headers: { 'content-type': 'application/problem+json' } },
+          ),
       ),
     );
     await expect(apiGet('/api/test')).rejects.toMatchObject({
@@ -32,7 +33,10 @@ describe('API client errors', () => {
   });
 
   it('maps network failures to ApiError', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('offline'))),
+    );
     await expect(apiGet('/api/test')).rejects.toBeInstanceOf(ApiError);
     await expect(apiGet('/api/test')).rejects.toMatchObject({ kind: 'network', status: null });
   });

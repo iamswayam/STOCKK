@@ -20,7 +20,9 @@ describe('watchlist storage', () => {
     const state = readWatchlist(null);
     const added = addWatchlistInstrument(state, { exchange: 'BSE', symbol: 'ITC' });
     expect(added.result).toBe('added');
-    expect(removeWatchlistInstrument(added.state, { exchange: 'BSE', symbol: 'ITC' }).items).toHaveLength(3);
+    expect(
+      removeWatchlistInstrument(added.state, { exchange: 'BSE', symbol: 'ITC' }).items,
+    ).toHaveLength(3);
 
     const full = {
       items: Array.from({ length: MAX_WATCHLIST_ITEMS }, (_, index) => ({
