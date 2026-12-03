@@ -30,12 +30,22 @@
             "type": "string"
           }
         },
-        "required": ["id", "kind", "summary", "source_provider", "as_of", "retrieved_at"],
+        "required": [
+          "id",
+          "kind",
+          "summary",
+          "source_provider",
+          "as_of",
+          "retrieved_at"
+        ],
         "title": "EvidenceResponse",
         "type": "object"
       },
       "Exchange": {
-        "enum": ["NSE", "BSE"],
+        "enum": [
+          "NSE",
+          "BSE"
+        ],
         "title": "Exchange",
         "type": "string"
       },
@@ -238,7 +248,13 @@
             "type": "string"
           }
         },
-        "required": ["title", "url", "publisher", "published_at", "evidence_id"],
+        "required": [
+          "title",
+          "url",
+          "publisher",
+          "published_at",
+          "evidence_id"
+        ],
         "title": "NewsItemResponse",
         "type": "object"
       },
@@ -265,7 +281,12 @@
             "type": "string"
           }
         },
-        "required": ["items", "source_provider", "retrieved_at", "from_cache"],
+        "required": [
+          "items",
+          "source_provider",
+          "retrieved_at",
+          "from_cache"
+        ],
         "title": "NewsResponse",
         "type": "object"
       },
@@ -297,7 +318,14 @@
             "type": "integer"
           }
         },
-        "required": ["trading_date", "open", "high", "low", "close", "volume"],
+        "required": [
+          "trading_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
         "title": "PriceBarResponse",
         "type": "object"
       },
@@ -445,7 +473,11 @@
             "type": "string"
           }
         },
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError",
         "type": "object"
       }
@@ -503,7 +535,9 @@
           }
         },
         "summary": "Get Fundamentals",
-        "tags": ["fundamentals-news"]
+        "tags": [
+          "fundamentals-news"
+        ]
       }
     },
     "/api/v1/instruments/{exchange}/{symbol}/history": {
@@ -585,7 +619,9 @@
           }
         },
         "summary": "Get Price History",
-        "tags": ["market-data"]
+        "tags": [
+          "market-data"
+        ]
       }
     },
     "/api/v1/instruments/{exchange}/{symbol}/news": {
@@ -645,7 +681,9 @@
           }
         },
         "summary": "Get Instrument News",
-        "tags": ["fundamentals-news"]
+        "tags": [
+          "fundamentals-news"
+        ]
       }
     },
     "/api/v1/instruments/{exchange}/{symbol}/quote": {
@@ -693,7 +731,9 @@
           }
         },
         "summary": "Get Quote",
-        "tags": ["market-data"]
+        "tags": [
+          "market-data"
+        ]
       }
     },
     "/api/v1/news": {
@@ -736,7 +776,9 @@
           }
         },
         "summary": "Get Market News",
-        "tags": ["fundamentals-news"]
+        "tags": [
+          "fundamentals-news"
+        ]
       }
     },
     "/health": {

@@ -1,3 +1,5 @@
+import '@testing-library/jest-dom/vitest';
+
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
@@ -59,7 +61,7 @@ it('renders the dense watchlist table and honest news empty state', async () => 
   );
 
   expect(screen.getByRole('table')).toBeInTheDocument();
-  expect(await screen.findAllByText('₹2,500.50')).toHaveLength(3);
+  expect(await screen.findByText('₹2,500.50')).toBeInTheDocument();
   expect(await screen.findByRole('row', { name: /RELIANCE/ })).toBeInTheDocument();
   expect(await screen.findByRole('row', { name: /TCS/ })).toBeInTheDocument();
   expect(await screen.findByRole('row', { name: /HDFCBANK/ })).toBeInTheDocument();

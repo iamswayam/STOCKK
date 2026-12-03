@@ -1,0 +1,4 @@
+src/shared/api/openapi.json
+src/shared/api/schema.d.ts
+coverage/
+dist/

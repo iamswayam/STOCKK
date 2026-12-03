@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatCrores, formatPercent, formatRupees } from '@/shared/lib/format';
+import {
+  formatCrores,
+  formatPercent,
+  formatRupees,
+  formatSignedPercent,
+} from '@/shared/lib/format';
 import { formatAbsoluteIst } from '@/shared/lib/time';
 
 describe('market display formatting', () => {
@@ -11,6 +16,8 @@ describe('market display formatting', () => {
 
   it('formats fractional percentages and unavailable values', () => {
     expect(formatPercent('0.12')).toBe('12.00%');
+    expect(formatSignedPercent('0.6819')).toBe('+0.68%');
+    expect(formatSignedPercent('-0.123')).toBe('-0.12%');
     expect(formatRupees(null)).toBe('—');
     expect(formatPercent(null)).toBe('—');
   });

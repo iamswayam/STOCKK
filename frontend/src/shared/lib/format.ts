@@ -123,11 +123,9 @@ export function formatSignedRupees(value: string): string {
 }
 
 export function formatSignedPercent(value: string): string {
-  const percent = shiftDecimal(value, 2);
-  if (percent === null) return '—';
-  const rounded = roundDecimal(percent, 2);
+  const rounded = roundDecimal(value, 2);
   if (!rounded) return '—';
-  const formatted = formatDecimal(percent, 2, 'always');
+  const formatted = formatDecimal(value, 2, 'always');
   return `${formatted}%`;
 }
 
