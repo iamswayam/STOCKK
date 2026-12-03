@@ -34,6 +34,7 @@ class NewsItemResponse(BaseModel):
 
 class NewsResponse(BaseModel):
     items: tuple[NewsItemResponse, ...]
-    source_provider: str
-    retrieved_at: datetime
-    from_cache: bool
+    configured: bool | None = None
+    source_provider: str | None = None
+    retrieved_at: datetime | None = None
+    from_cache: bool | None = None

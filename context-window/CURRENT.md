@@ -3,28 +3,37 @@
 ## Project
 Evidence-driven, read-only research for Indian equity markets.
 
-## Status
-S5 backend is merged as PR #5. F1 frontend PR #6 is closed unmerged; the branch remains for reference.
-R0 lean working rules are being implemented.
+## Current stage and status
+L1 implemented on `feat/l1-live-data`; offline validation and PR remain. Live login was not run.
+S5 is merged as PR #5. PR #6 is closed unmerged; its branch remains for reference.
 
 ## Architecture
-- Domain -> application -> agents, infrastructure, and interfaces.
-- Bootstrap composes adapters; outside services sit behind application ports.
-- API data includes source and retrieval provenance.
-- Backend remains read-only; order placement is out of scope.
+- Domain -> application -> agents / infrastructure / interfaces.
+- Bootstrap wires adapters; outside services sit behind application ports.
+- Domain and application expose Instruments and LiveTicks, never broker tokens.
+- Kotak SDK and TOTP dependencies are isolated under `infrastructure/kotak`.
+- Evidence retains source and retrieval provenance; the backend stays read-only.
 
 ## What exists
-- Read-only quotes, price history, fundamentals, headlines, health, and readiness.
-- Yahoo quote/history data and Yahoo fundamentals; news feeds are disabled by default.
-- Existing frontend branch is retained for reference, not the planned UI direction.
+Yahoo quotes/history and fundamentals, headlines, health/readiness, broker status, symbol search,
+and SSE quotes with delayed Yahoo fallback. Broker access is disabled by default.
 
-## Decisions
-- Kotak Neo is the owner-selected live data source; token availability is not confirmed.
-- Zerodha Kite was rejected: the free plan has no market data; paid plan is Rs 500/month.
-- Yahoo remains fallback for quotes and source for fundamentals only.
-- Rebuild the UI lean with Preact, no router or component kit, plain CSS, one Source Sans 3 family,
-  tabular figures, and Light/Dark themes; target under 40 KB JavaScript.
-- TOTP is typed once per day; broker integration stays read-only and for personal use.
+## What does not exist yet
+No LLM, research agent, supervisor, persistence, portfolio context, or new frontend.
 
-## Next
-Finish R0 config and governance, verify backend once, then open a PR without merging.
+## Key decisions
+Kotak Neo is owner-selected; token availability and the two-session risk with NiftyBot remain
+unverified. Zerodha Kite was rejected: its free plan lacks market data; paid is Rs 500/month.
+Yahoo remains fallback and fundamentals source. The UI will be rebuilt with Preact, plain CSS,
+no router/component kit, Source Sans 3 with tabular figures, Light/Dark, under 40 KB JavaScript.
+Broker data is personal-use only; credentials and session tokens are never written to disk.
+
+## Next step
+Run the specified backend checks, then open the L1 PR without merging. Owner runs the live smoke test.
+
+## Pointers
+- Endpoints: `GET /api/v1/broker/status`, `GET /api/v1/search?q=&limit=10`,
+  `GET /api/v1/stream?symbols=NSE:RELIANCE,NSE:TCS`, and `GET /api/v1/news`.
+- LiveTick: Instrument, Decimal price/previous-close/OHLC, integer volume, UTC `as_of`;
+  `change_percent` uses percentage points. Stream events label `source` and `delayed`.
+- [Checklist](../docs/checklist/v1-checklist.md) · [Architecture](../docs/architecture/README.md)

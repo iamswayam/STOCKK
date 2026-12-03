@@ -27,6 +27,12 @@ def clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "STOCKK_PROVIDER_MIN_INTERVAL_SECONDS",
         "STOCKK_PROVIDER_MAX_RETRIES",
         "STOCKK_PROVIDER_COOLDOWN_SECONDS",
+        "STOCKK_BROKER_ENABLED",
+        "KOTAK_CONSUMER_KEY",
+        "KOTAK_MOBILE_NUMBER",
+        "KOTAK_UCC",
+        "KOTAK_MPIN",
+        "KOTAK_TOTP_SECRET",
     ):
         monkeypatch.delenv(name, raising=False)
     get_settings.cache_clear()
@@ -53,6 +59,7 @@ def test_settings_defaults() -> None:
     assert settings.provider_min_interval_seconds == 1.0
     assert settings.provider_max_retries == 2
     assert settings.provider_cooldown_seconds == 60
+    assert settings.broker_enabled is False
 
 
 def test_environment_variables_override_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -132,6 +139,22 @@ def test_news_feed_urls_load_from_json_environment_value(
         "https://example.com/feed.xml",
         "http://example.test/rss",
     )
+
+
+def test_disabled_broker_requires_no_credentials() -> None:
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+
+    assert settings.broker_enabled is False
+    assert settings.kotak_consumer_key is None
+
+
+def test_enabled_broker_reports_missing_credential_names() -> None:
+    with pytest.raises(ValidationError) as error:
+        Settings(_env_file=None, broker_enabled=True)  # type: ignore[call-arg]
+
+    message = str(error.value)
+    assert "KOTAK_CONSUMER_KEY" in message
+    assert "KOTAK_TOTP_SECRET" in message
 
 
 @pytest.mark.parametrize(

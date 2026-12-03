@@ -14,3 +14,4 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0010 — Fundamentals and news strategy](./0010-fundamentals-and-news-strategy.md)
 - [0011 — Product changelog](./0011-product-changelog.md)
 - [0012 — Lean working rules](./0012-lean-working-rules.md)
+- [0013 — Kotak Neo read-only live feed](./0013-live-broker-feed.md)

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     provider_min_interval_seconds: float = Field(default=1.0, ge=0)
     provider_max_retries: int = Field(default=2, ge=0)
     provider_cooldown_seconds: int = Field(default=60, gt=0)
+    broker_enabled: bool = False
+    kotak_consumer_key: SecretStr | None = Field(
+        default=None, validation_alias="KOTAK_CONSUMER_KEY"
+    )
+    kotak_mobile_number: SecretStr | None = Field(
+        default=None, validation_alias="KOTAK_MOBILE_NUMBER"
+    )
+    kotak_ucc: SecretStr | None = Field(default=None, validation_alias="KOTAK_UCC")
+    kotak_mpin: SecretStr | None = Field(default=None, validation_alias="KOTAK_MPIN")
+    kotak_totp_secret: SecretStr | None = Field(default=None, validation_alias="KOTAK_TOTP_SECRET")
+    kotak_scrip_cache_path: Path = Path(__file__).resolve().parents[3] / ".cache/stockk/kotak"
 
     @field_validator("news_feed_urls")
     @classmethod
@@ -59,6 +70,24 @@ class Settings(BaseSettings):
                 "log_format": "console" if environment == "development" else "json",
             }
         return values
+
+    @model_validator(mode="after")
+    def validate_broker_credentials(self) -> Settings:
+        if not self.broker_enabled:
+            return self
+        fields = (
+            ("KOTAK_CONSUMER_KEY", self.kotak_consumer_key),
+            ("KOTAK_MOBILE_NUMBER", self.kotak_mobile_number),
+            ("KOTAK_UCC", self.kotak_ucc),
+            ("KOTAK_MPIN", self.kotak_mpin),
+            ("KOTAK_TOTP_SECRET", self.kotak_totp_secret),
+        )
+        missing = [
+            name for name, value in fields if value is None or not value.get_secret_value().strip()
+        ]
+        if missing:
+            raise ValueError(f"Missing broker credential variables: {', '.join(missing)}.")
+        return self
 
 
 @lru_cache(maxsize=1)

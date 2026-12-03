@@ -1,0 +1,83 @@
+from pathlib import Path
+
+from stockk.domain.market.instrument import Exchange, Instrument
+from stockk.infrastructure.kotak.feed import map_kotak_message
+from stockk.infrastructure.kotak.scrip_master import KotakScripMaster
+
+
+def _directory(path: Path) -> KotakScripMaster:
+    path.mkdir(exist_ok=True)
+    (path / "nse_cm-2026-12-03.csv").write_text(
+        "pSymbol,pExchSeg,pTrdSymbol,pSymbolName,pCompanyName,pIsin\n"
+        "11536,nse_cm,RELIANCE-EQ,RELIANCE,Reliance Industries,INE002A01018\n"
+        "11537,nse_cm,TCS-EQ,TCS,Tata Consultancy Services,INE467B01029\n"
+        "11538,nse_cm,TATASTEEL-EQ,TATASTEEL,Tata Steel,INE081A01020\n",
+        encoding="utf-8",
+    )
+    (path / "bse_cm-2026-12-03.csv").write_text(
+        "pSymbol,pExchSeg,pTrdSymbol,pSymbolName,pCompanyName,pIsin\n"
+        "500325,bse_cm,RELIANCE-EQ,RELIANCE,Reliance Industries,INE002A01018\n",
+        encoding="utf-8",
+    )
+    return KotakScripMaster(path)
+
+
+def test_scrip_master_search_orders_exact_prefix_then_name(tmp_path: Path) -> None:
+    directory = _directory(tmp_path)
+
+    exact = directory.search("reliance", 4)
+    prefix = directory.search("T", 10)
+    name = directory.search("consultancy", 10)
+
+    assert [instrument.exchange for instrument in exact] == [Exchange.BSE, Exchange.NSE]
+    assert prefix[0].symbol == "TATASTEEL"
+    assert prefix[1].symbol == "TCS"
+    assert [instrument.symbol for instrument in name] == ["TCS"]
+
+
+def test_sdk_market_picture_maps_to_live_tick(tmp_path: Path) -> None:
+    directory = _directory(tmp_path)
+    message = {
+        "type": "scrip",
+        "exchange_segment": "nse_cm",
+        "instrument_token": "11536",
+        "trading_symbol": "RELIANCE-EQ",
+        "level": 4,
+        "last_traded_price": 123.45,
+        "open_price": 120.0,
+        "high_price": 124.0,
+        "low_price": 119.5,
+        "close_price": 122.0,
+        "average_trade_price": 0.0,
+        "last_trade_time": 1796292000,
+        "last_update_time": 1796292000,
+        "last_trade_qty": 1,
+        "total_buy_quantity": 2,
+        "total_sell_quantity": 3,
+        "volume_traded_today": 250,
+        "open_interest": 0,
+        "net_change": 1.45,
+        "net_change_percent": 1.0,
+        "upper_circuit_limit": 0.0,
+        "lower_circuit_limit": 0.0,
+        "yearly_high": 0.0,
+        "yearly_low": 0.0,
+        "total_traded_value": 0.0,
+        "market_lot": 1,
+        "precision": 2,
+        "multiplier": 1,
+        "auction": False,
+        "buy": [],
+        "sell": [],
+    }
+
+    tick = map_kotak_message(message, directory)
+
+    assert tick is not None
+    assert tick.instrument == Instrument(
+        "RELIANCE", Exchange.NSE, "Reliance Industries", "INE002A01018"
+    )
+    assert str(tick.price) == "123.45"
+    assert str(tick.previous_close) == "122.0"
+    assert tick.volume == 250
+    assert tick.as_of.tzinfo is not None

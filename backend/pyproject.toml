@@ -12,7 +12,9 @@ dependencies = [
     "defusedxml>=0.7.1",
     "fastapi>=0.165.0",
     "httpx>=0.29.0",
+    "kotakneoapi==3.0.13",
     "pydantic-settings>=2.16.3",
+    "pyotp>=2.12.4",
     "structlog>=26.1.0",
     "uvicorn>=0.55.0",
     "yfinance>=1.8.0",
@@ -61,6 +63,10 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["defusedxml", "defusedxml.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["neo_api_client", "neo_api_client.*", "pyotp"]
 ignore_missing_imports = true
 
 [tool.coverage.run]
@@ -219,5 +225,30 @@ ignore_imports = [
     "stockk.infrastructure.** -> httpx",
     "stockk.infrastructure -> defusedxml",
     "stockk.infrastructure.** -> defusedxml",
+]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Kotak SDK and WebSocket packages stay in Kotak infrastructure"
+type = "forbidden"
+source_modules = ["stockk"]
+forbidden_modules = [
+    "kotakneoapi",
+    "neo_api_client",
+    "pyotp",
+    "websocket",
+    "websockets",
+]
+ignore_imports = [
+    "stockk.infrastructure.kotak -> kotakneoapi",
+    "stockk.infrastructure.kotak.** -> kotakneoapi",
+    "stockk.infrastructure.kotak -> neo_api_client",
+    "stockk.infrastructure.kotak.** -> neo_api_client",
+    "stockk.infrastructure.kotak -> pyotp",
+    "stockk.infrastructure.kotak.** -> pyotp",
+    "stockk.infrastructure.kotak -> websocket",
+    "stockk.infrastructure.kotak.** -> websocket",
+    "stockk.infrastructure.kotak -> websockets",
+    "stockk.infrastructure.kotak.** -> websockets",
 ]
 unmatched_ignore_imports_alerting = "none"

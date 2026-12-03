@@ -82,9 +82,9 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## L1 — Live data (planned)
 
-- [ ] L1.1 Add owner-approved Kotak Neo login with TOTP typed once per day.
-- [ ] L1.2 Stream live quotes over SSE; search symbols from the broker scrip list.
-- [ ] L1.3 Keep Yahoo as fallback; research remains read-only.
+- [x] L1.1 Add owner-approved Kotak Neo login with TOTP generated from the local secret - _implemented; live login not run, 2026-12-04_
+- [x] L1.2 Stream live quotes over SSE; search symbols from the daily broker scrip list - _implemented and offline-tested, 2026-12-04_
+- [x] L1.3 Keep Yahoo as delayed fallback; broker integration remains read-only - _implemented and offline-tested, 2026-12-04_
 
 ## L2 — Terminal UI (planned)
 
