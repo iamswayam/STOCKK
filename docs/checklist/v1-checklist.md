@@ -75,3 +75,17 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 - [ ] S9.2 Persist reports with evidence provenance - _not started_
 - [ ] S9.3 Add user-provided portfolio context without broker execution - _not started_
 - [ ] S9.4 Test access boundaries, migrations, and persistence behavior - _not started_
+
+## Frontend track
+
+### F1 — Frontend foundation
+
+- [x] F1.1 Establish React, strict TypeScript, Vite, API contract types, and one frontend CI job - _implemented; CI validation pending, 2026-12-03_
+- [x] F1.2 Add the app shell, self-hosted fonts, and persistent themes - _implemented; browser check pending, 2026-12-03_
+- [x] F1.3 Add search, dense watchlist table, bounded quote requests, and market headlines - _implemented; live-data check pending, 2026-12-03_
+- [x] F1.4 Add same-page About, four focused tests, and lean F1 records - _implemented; local tests pending CI, 2026-12-03_
+
+### F2 — Instrument detail
+
+- [ ] F2.1 Build the instrument detail page with quote and price chart - _planned_
+- [ ] F2.2 Add fundamentals, news, and an evidence panel - _planned_

@@ -1,6 +1,6 @@
 # Technology Stack
 
-This index records each technology's purpose, exact location, stage, and status. Technology details are grouped by runtime, storage, quality, CI, and providers.
+This index records each technology's purpose, exact location, stage, and status. Technology details are grouped by runtime, frontend, storage, quality, CI, and providers.
 
 | Stack | Purpose | Where used | Introduced in stage | Status |
 |---|---|---|---|---|
@@ -20,6 +20,12 @@ This index records each technology's purpose, exact location, stage, and status.
 | import-linter | Architecture contracts | `backend/pyproject.toml` | S1 | Configured |
 | pre-commit | Local lint, format, and commit-message hooks | `.pre-commit-config.yaml` | S1 | Configured |
 | GitHub Actions | CI quality gates | `.github/workflows/ci.yml` | S1 | Configured |
+| React, TypeScript, Vite, React Router | Typed browser application and local dev proxy | `frontend/` | F1 | Dashboard and About routes |
+| TanStack Query | API request state and bounded browser caching | `frontend/src/app/`, `frontend/src/features/` | F1 | Configured to avoid automatic provider refresh |
+| CSS Modules and design tokens | Component styling and light/dark themes | `frontend/src/shared/theme/` | F1 | In use |
+| Fontsource variable fonts | Self-hosted Latin display, UI, and code fonts | `frontend/src/shared/theme/fonts.css` | F1 | In use; no remote font requests |
+| Radix UI and lucide-react | Accessible controls and interface icons | `frontend/src/shared/ui/` | F1 | Primitives only |
+| Vitest, Testing Library, MSW | Offline component and integration tests | `frontend/tests/` | F1 | 85% coverage threshold |
 
 ## Planned (not yet introduced)
 
@@ -45,3 +51,4 @@ The following packages were removed from direct runtime or development declarati
 - [CI](./ci/README.md)
 - [Free-tier provider registry](./providers/README.md)
 - [Storage](./storage/README.md)
+- [Frontend](./frontend/README.md)

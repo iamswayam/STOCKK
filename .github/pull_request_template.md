@@ -11,7 +11,8 @@
 - [ ] Relevant items in `docs/checklist/v1-checklist.md` are updated and annotated.
 - [ ] No AI/co-author trailers in commits.
 - [ ] No paid services introduced.
-- [ ] Changelog updated (version block, feature pages, index).
+- [ ] One concise changelog block is updated.
+- [ ] Frontend lint, typecheck, tests, and build pass once when frontend files change.
 
 ## Context log added?
 
@@ -24,4 +25,4 @@
 
 ## Docs updated
 
-- [ ] Relevant documentation and folder indexes are current.
+- [ ] Required stage log, current snapshot, ADR (if needed), and area README run instructions are current.

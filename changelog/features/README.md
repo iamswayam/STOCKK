@@ -47,6 +47,15 @@ Planned items come from the stage checklist and do not have feature pages yet.
 | Architecture guardrails | Active | v0.0.1 | v0.1.0 | [Open](./engineering/architecture-guardrails.md) |
 | Automated checks | Active | v0.1.0 | v0.1.0 | [Open](./engineering/automated-checks.md) |
 
+## Frontend
+
+| Feature | Status | Since | Last changed | Link |
+|---|---|---|---|---|
+| App shell and themes | Active | v0.6.0 | v0.6.0 | [Open](./frontend/app-shell-and-themes.md) |
+| Watchlist and search | Active | v0.6.0 | v0.6.0 | [Open](./frontend/watchlist-and-search.md) |
+| Market headlines | Active | v0.6.0 | v0.6.0 | [Open](./frontend/market-headlines.md) |
+| About and data notes | Active | v0.6.0 | v0.6.0 | [Open](./frontend/about-and-data-notes.md) |
+
 ## Planned
 
 | Feature | Status | Since | Last changed | Link |
@@ -55,7 +64,6 @@ Planned items come from the stage checklist and do not have feature pages yet.
 | Evidence-citing research agent | Planned | S7 | — | No page until built |
 | Multi-agent supervisor | Planned | S8 | — | No page until built |
 | Saved research and portfolio context | Planned | S9 | — | No page until built |
-| Frontend | Planned | After the agent backend | — | No page until scheduled |
 
 ## Retired
 

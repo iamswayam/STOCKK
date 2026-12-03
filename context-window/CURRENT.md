@@ -4,46 +4,45 @@
 Evidence-driven research intelligence for Indian equity markets.
 
 ## Current stage and status
-S5 is implemented on `feat/s5-fundamentals-news`; PR #5 is open and CI is green, awaiting maintainer
-review and merge. S4 is merged as PR #4.
+S5 is merged as PR #5. F1 implementation is on `feat/f1-frontend-foundation`; frontend install and
+local verification did not complete. The owner completed backend tests: 244 passed, 3 deselected,
+96.02% coverage. PR is pending.
 
 ## Architecture in 5 lines
-- Domain is immutable, framework-independent Python and imports no third-party packages.
-- Application owns use cases and provider ports; values carry source and retrieval provenance.
-- Infrastructure adapts external data, throttles Yahoo requests, and owns the SQLite cache.
-- Interfaces expose read-only prices, fundamentals, headlines, health, and readiness.
-- Bootstrap composes adapters; evidence flows from providers through use cases to API responses.
+- Domain is immutable, framework-independent Python.
+- Application owns use cases and provider ports.
+- Infrastructure adapts free public data sources and owns caching.
+- Interfaces expose read-only, evidence-linked market data.
+- Bootstrap composes adapters; evidence flows to API responses.
 
 ## What exists
-- Domain models for instruments, quotes, history, fundamentals, news, evidence, findings, and reports.
-- `Evidence.subject` is optional only for NEWS; `None` represents market-wide news and IDs use `MARKET`.
-- Read-only quote, history, fundamentals, company-news, and market-wide news routes.
-- Yahoo fundamentals and RSS/Atom headline providers; the news feed list is empty by default.
-- Shared cache-aside and stale-if-error behavior; quote, history, fundamentals, and news cache kinds.
-- One shared Yahoo throttle for quotes, history, and fundamentals.
-- Offline provider/API tests, synthetic RSS fixtures, architecture checks, and CI quality gates.
-- Product changelog backfilled through v0.5.0.
+- Read-only quotes, price history, fundamentals, headlines, health, and readiness.
+- Yahoo market data and fundamentals; no news feeds are enabled by default.
+- A React dashboard with search, a saved watchlist, quote table, headlines, themes, and About.
+- Four focused frontend test files, generated API types, and a local API proxy.
 
 ## What does not exist yet
-- Approved default news feeds, LLM integrations, agents, report workflows, or durable persistence.
+- Approved news feeds, LLM integrations, agents, reports, or durable research persistence.
 - Investment advice, broker integration, or order execution.
+- F2 instrument detail, charts, fundamentals, and news pages.
+
+## Frontend map
+- `frontend/src/app/` — app shell, providers, and dashboard entry.
+- `frontend/src/features/` — search, watchlist, and dashboard.
+- `frontend/src/shared/` — API client, UI, theme, and formatting.
 
 ## Key decisions
-- Yahoo provides no reliable fundamentals as-of date; `as_of` is the injected retrieval time.
-- Ratios use fractions; Yahoo debt-to-equity percentage points are divided by 100.
-- NEWS may be market-wide; other evidence kinds require an instrument subject.
-- News returns title/link metadata only; feeds require verified permission for automated access.
-- The package version remains unchanged until v1.0.0.
+- Numeric API values remain decimal strings until display; times render in IST.
+- Quote requests are bounded and independent; no polling or focus refetch.
+- News is title/link only and only available when an approved feed is configured.
+- The frontend uses local assets and Vite's local backend proxy.
 
 ## Next step
-Finish the PR review and CI gate for S5; after merge, begin S6 from the checklist.
+Use PR CI for frontend verification; report the interrupted backend suite honestly, then open the
+F1 pull request without merging.
 
 ## Pointers
 - [Stage checklist](../docs/checklist/v1-checklist.md)
-- [Feature catalogue](../changelog/features/README.md)
-- [S5 fundamentals and news LLD](../docs/architecture/lld/fundamentals-and-news.md)
-- [Domain model LLD](../docs/architecture/lld/domain-model.md)
-- [Optional evidence subject ADR](../docs/architecture/adr/0009-optional-evidence-subject.md)
-- [Fundamentals and news strategy ADR](../docs/architecture/adr/0010-fundamentals-and-news-strategy.md)
-- [Product changelog ADR](../docs/architecture/adr/0011-product-changelog.md)
+- [Frontend design system](../docs/architecture/lld/frontend-design-system.md)
+- [Frontend ADR](../docs/architecture/adr/0012-frontend-foundation.md)
 - [Technology stack](../docs/stack/README.md)

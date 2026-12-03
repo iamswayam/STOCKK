@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-lightgrey.svg)](docs/checklist/v1-checklist.md)
-![Version: v0.5.0](https://img.shields.io/badge/version-v0.5.0-informational.svg)
+![Version: v0.6.0](https://img.shields.io/badge/version-v0.6.0-informational.svg)
 
 </div>
 
@@ -42,6 +42,7 @@ flowchart LR
 | Path | Purpose |
 |---|---|
 | [`backend/`](backend/README.md) | Python API and environment configuration |
+| [`frontend/`](frontend/README.md) | React dashboard and local API client |
 | [`context-window/`](context-window/README.md) | Current stage snapshot and append-only handoff logs |
 | [`docs/architecture/`](docs/architecture/README.md) | High-level design, LLD index, and ADRs |
 | [`docs/checklist/`](docs/checklist/README.md) | Stage-by-stage v1 delivery scope |
@@ -68,15 +69,25 @@ See the [v1 checklist](docs/checklist/v1-checklist.md) for tasks and completion 
 
 ## Quick start
 
-From the repository root:
+Start the backend in PowerShell terminal 1 from the repository root:
 
-```bash
-cd backend
+```powershell
+Set-Location .\backend
+uv sync
 uv run uvicorn stockk.main:app --reload
-uv run pytest
 ```
 
-The API exposes `GET /health`, `GET /ready`, read-only quote and history routes, fundamentals, and company-specific or market-wide headlines. Research synthesis endpoints are not implemented yet. See the [product changelog](changelog/CHANGELOG.md) for what is available.
+Start the frontend in PowerShell terminal 2:
+
+```powershell
+Set-Location .\frontend
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. The dashboard uses the local API proxy; run `uv run pytest` from
+`backend/` to validate backend behavior. Research synthesis endpoints are not implemented yet. See
+the [product changelog](changelog/CHANGELOG.md) for current capabilities.
 
 ## Contributing workflow
 

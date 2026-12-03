@@ -10,19 +10,21 @@ Use the repository pull request template. State the stage, scope, checklist item
 
 ## Definition of done
 
-Before completing a stage:
+Only these stage records are required:
 
-1. Tick and annotate its checklist items.
-2. Append a stage log in `context-window/log/`.
-3. Rewrite `context-window/CURRENT.md`.
-4. Update the `README.md` for each folder touched.
-5. Add or update a stack page for every newly introduced technology.
-6. Add or update an LLD for each module built.
-7. Update the changelog version block, affected feature pages and History tables, feature index, and root README version.
+1. Tick the relevant checklist items.
+2. Add one stage log of at most 30 lines and rewrite `context-window/CURRENT.md` to at most 40 lines.
+3. Add one plain-English changelog block of at most 10 lines.
+4. Add an ADR only when a real decision was made; keep it to at most 40 lines.
+5. Update an area README only if its run instructions changed.
+
+Do not add per-folder READMEs for new subfolders, per-feature changelog pages, or per-technology
+stack pages; use the existing stack table. Keep tests focused on the required behavior and do not
+chase coverage percentages. Run frontend lint, typecheck, tests, and build once at the stage gate.
 
 Authorship: the repository owner is the sole author; no AI co-author or attribution trailers, ever.
 
-Before v1.0.0, each completed stage sets the minor version to its stage number (S5 is v0.5.0); small changes between stages increment the patch number. The Python package version remains unchanged until v1.0.0.
+Before v1.0.0, the minor number advances by one for each product release (the F1 release is v0.6.0); small changes between releases increment the patch number. Release headlines name their stage. The Python package version remains unchanged until v1.0.0.
 
 ## Planned CI gates
 

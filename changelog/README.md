@@ -5,10 +5,10 @@ Read [CHANGELOG.md](./CHANGELOG.md) newest first, then open a linked feature pag
 
 ## Versions
 
-Versions use `vMAJOR.MINOR.PATCH`. Before v1.0.0, the minor number equals the stage: S0 is
-v0.0.1, S1 is v0.1.0, and each later stage increments the minor number. Small fixes between stages
-increment the patch number. The first complete v1 release is v1.0.0. The Python package version is
-deliberately not bumped until v1.0.0.
+Versions use `vMAJOR.MINOR.PATCH`. The initial S0–S5 history follows its original stage-based
+numbering. From F1 onward, the minor number advances by one for each product release; small fixes
+between releases increment the patch number. Release headlines name their stage. The first complete
+v1 release is v1.0.0. The Python package version is deliberately not bumped until v1.0.0.
 
 ## Writing and update protocol
 
