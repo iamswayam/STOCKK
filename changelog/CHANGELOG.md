@@ -4,6 +4,16 @@ This log records product capabilities in plain English.
 Newest versions appear first; open a feature link for details.
 Limits and missing data are stated rather than hidden.
 
+## v0.6.0 — A face for STOCKK · 2026-12-03 IST · Stage F1
+
+STOCKK now has a compact dashboard with a searchable Indian-equity watchlist.
+Quotes load independently and show price, signed change, IST time, source, and saved-result status.
+Market headlines show titles and publisher links only.
+When no news feed is enabled, the dashboard says so instead of inventing headlines.
+Light, dark, and system themes are remembered on the device.
+An About section explains evidence, data limits, and the research-only disclaimer.
+The app uses the local backend; public market data may be delayed or unavailable.
+
 ## v0.5.0 — Company facts and market headlines · 2026-12-03, IST · Stage 5 (PR #5)
 
 > You can request selected company figures and recent headlines, when an approved news source is configured.
