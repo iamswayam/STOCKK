@@ -1,4 +1,11 @@
+from __future__ import annotations
+
+from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
+
+import httpx
+import pytest
 
 from stockk.domain.market.instrument import Exchange, Instrument
 from stockk.infrastructure.kotak.feed import map_kotak_message
@@ -33,6 +40,63 @@ def test_scrip_master_search_orders_exact_prefix_then_name(tmp_path: Path) -> No
     assert prefix[0].symbol == "TATASTEEL"
     assert prefix[1].symbol == "TCS"
     assert [instrument.symbol for instrument in name] == ["TCS"]
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_scrip_master_refresh_accepts_sdk_payload_shapes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    wrapped: bool,
+) -> None:
+    payload = {
+        "filesPaths": [
+            "https://cdn.kotaksecurities.com/files/nse_cm_daily.csv",
+            "https://cdn.kotaksecurities.com/files/bse_cm_daily.csv",
+        ]
+    }
+    response = {"data": payload} if wrapped else payload
+    csv_contents = {
+        "nse_cm": (
+            "pSymbol,pExchSeg,pTrdSymbol,pSymbolName,pCompanyName,pIsin\n"
+            "11536,nse_cm,RELIANCE-EQ,RELIANCE,Reliance Industries,INE002A01018\n"
+        ),
+        "bse_cm": (
+            "pSymbol,pExchSeg,pTrdSymbol,pSymbolName,pCompanyName,pIsin\n"
+            "500325,bse_cm,RELIANCE-EQ,RELIANCE,Reliance Industries,INE002A01018\n"
+        ),
+    }
+
+    class DownloadResponse:
+        def __init__(self, segment: str) -> None:
+            self.segment = segment
+
+        def __enter__(self) -> DownloadResponse:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def iter_bytes(self) -> Iterator[bytes]:
+            yield csv_contents[self.segment].encode()
+
+    def fake_stream(method: str, url: str, **kwargs: object) -> DownloadResponse:
+        assert method == "GET"
+        segment = "nse_cm" if "nse_cm" in url else "bse_cm"
+        return DownloadResponse(segment)
+
+    monkeypatch.setattr(httpx, "stream", fake_stream)
+    directory = KotakScripMaster(tmp_path / "cache")
+    client = SimpleNamespace(scrip_master=lambda: response)
+
+    directory.refresh_if_needed(client)
+
+    assert directory.token_for(Instrument("RELIANCE", Exchange.NSE)) == (
+        "nse_cm",
+        "11536",
+    )
 
 
 def test_sdk_market_picture_maps_to_live_tick(tmp_path: Path) -> None:

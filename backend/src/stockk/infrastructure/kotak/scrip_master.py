@@ -21,9 +21,9 @@ _EXCHANGE_SEGMENTS = {"NSE": "nse_cm", "BSE": "bse_cm"}
 
 
 class KotakScripMasterResponseError(Exception):
-    def __init__(self, response: object) -> None:
+    def __init__(self, response: object, message: str) -> None:
         self.response = response
-        super().__init__("Kotak returned an unusable scrip-master response.")
+        super().__init__(message)
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,9 +72,13 @@ class KotakScripMaster:
 
         response = client.scrip_master()  # type: ignore[attr-defined]
         data = response.get("data") if isinstance(response, dict) else None
+        if not isinstance(data, dict):
+            data = response
         file_paths = data.get("filesPaths") if isinstance(data, dict) else None
         if not isinstance(file_paths, list):
-            raise KotakScripMasterResponseError(response)
+            raise KotakScripMasterResponseError(
+                response, "Kotak scrip-master response did not contain a filesPaths list."
+            )
 
         urls: dict[str, str] = {}
         for segment in paths:
@@ -87,7 +91,9 @@ class KotakScripMaster:
                 None,
             )
             if url is None:
-                raise KotakScripMasterResponseError(response)
+                raise KotakScripMasterResponseError(
+                    response, "Kotak scrip-master response omitted a required exchange file."
+                )
             urls[segment] = url
 
         self._cache_path.mkdir(parents=True, exist_ok=True)
