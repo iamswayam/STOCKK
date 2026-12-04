@@ -1,11 +1,16 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import cast
 
 from fastapi import FastAPI
 
 from stockk.application.ports.fundamentals import FundamentalsProvider
+from stockk.application.ports.instrument_directory import InstrumentDirectory
+from stockk.application.ports.live_feed import LiveFeed
 from stockk.application.ports.market_data import MarketDataProvider
 from stockk.application.ports.news import NewsProvider
 from stockk.application.ports.readiness import ReadinessProbe
+from stockk.application.services.live_quotes import LiveQuoteHub
 from stockk.bootstrap.market_data import build_market_data
 from stockk.bootstrap.news import build_news
 from stockk.core.config import Settings, get_settings
@@ -16,7 +21,25 @@ from stockk.interfaces.api.routers.fundamentals_news import (
     router as fundamentals_news_router,
 )
 from stockk.interfaces.api.routers.health import router as health_router
+from stockk.interfaces.api.routers.live_market import router as live_market_router
 from stockk.interfaces.api.routers.market_data import router as market_data_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    feed = cast(LiveFeed | None, app.state.live_feed)
+    hub = cast(LiveQuoteHub | None, app.state.live_quote_hub)
+    if feed is not None:
+        await feed.start()
+    if hub is not None:
+        await hub.start()
+    try:
+        yield
+    finally:
+        if hub is not None:
+            await hub.stop()
+        if feed is not None:
+            await feed.stop()
 
 
 def create_app(
@@ -25,6 +48,8 @@ def create_app(
     readiness_probes: tuple[ReadinessProbe, ...] | None = None,
     fundamentals_provider: FundamentalsProvider | None = None,
     news_provider: NewsProvider | None = None,
+    instrument_directory: InstrumentDirectory | None = None,
+    live_feed: LiveFeed | None = None,
 ) -> FastAPI:
     configured_settings = settings if settings is not None else get_settings()
     configure_logging(configured_settings)
@@ -40,19 +65,33 @@ def create_app(
         fundamentals_provider = cast(FundamentalsProvider, market_data_provider)
     if news_provider is None:
         news_provider = build_news(configured_settings)
+    from stockk.infrastructure.kotak.adapter import build_kotak
+
+    configured_directory, configured_feed = build_kotak(configured_settings)
+    instrument_directory = instrument_directory or configured_directory
+    configured_live_feed = live_feed if live_feed is not None else configured_feed
+    live_quote_hub = (
+        LiveQuoteHub(configured_live_feed) if configured_live_feed is not None else None
+    )
     app = FastAPI(
         title=f"{configured_settings.app_name} API",
         description="Agentic AI platform for Indian stock market research",
         version="0.1.0",
+        lifespan=lifespan,
     )
     app.state.settings = configured_settings
     app.state.readiness_probes = configured_readiness_probes
     app.state.market_data_provider = market_data_provider
     app.state.fundamentals_provider = fundamentals_provider
     app.state.news_provider = news_provider
+    app.state.instrument_directory = instrument_directory
+    app.state.live_feed = configured_live_feed
+    app.state.live_quote_hub = live_quote_hub
+    app.state.broker_enabled = configured_settings.broker_enabled
     app.add_middleware(RequestIDMiddleware)
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(market_data_router)
     app.include_router(fundamentals_news_router)
+    app.include_router(live_market_router)
     return app

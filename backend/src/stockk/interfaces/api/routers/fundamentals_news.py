@@ -7,10 +7,12 @@ from stockk.application.ports.fundamentals import FundamentalsProvider
 from stockk.application.ports.news import NewsProvider
 from stockk.application.use_cases.get_fundamentals import GetFundamentals
 from stockk.application.use_cases.get_news import GetNews, NewsResult
+from stockk.core.config import Settings
 from stockk.domain.market.instrument import Exchange, Instrument
 from stockk.interfaces.api.dependencies import (
     get_fundamentals_provider,
     get_news_provider,
+    get_settings,
 )
 from stockk.interfaces.api.schemas.fundamentals_news import (
     FundamentalsResponse,
@@ -64,6 +66,7 @@ async def get_fundamentals(
 @router.get(
     "/instruments/{exchange}/{symbol}/news",
     response_model=NewsResponse,
+    response_model_exclude_none=True,
 )
 async def get_instrument_news(
     exchange: Exchange,
@@ -76,11 +79,14 @@ async def get_instrument_news(
     return _news_response(provider, result)
 
 
-@router.get("/news", response_model=NewsResponse)
+@router.get("/news", response_model=NewsResponse, response_model_exclude_none=True)
 async def get_market_news(
     provider: Annotated[NewsProvider, Depends(get_news_provider)],
+    settings: Annotated[Settings, Depends(get_settings)],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> NewsResponse:
+    if not settings.news_feed_urls:
+        return NewsResponse(items=(), configured=False)
     result = await GetNews(provider)(None, limit)
     return _news_response(provider, result)
 

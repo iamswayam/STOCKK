@@ -92,7 +92,7 @@ def build_client(
     news: FakeNewsProvider,
 ) -> AsyncClient:
     app = create_app(
-        Settings(environment="test"),
+        Settings(environment="test", news_feed_urls=("https://example.com/feed.xml",)),
         market_data_provider=FakeMarketDataProvider(),
         readiness_probes=(),
         fundamentals_provider=fundamentals,
@@ -200,3 +200,22 @@ async def test_news_route_validates_limit_and_invalid_instrument() -> None:
     assert invalid_limit.json()["code"] == "request_validation_error"
     assert invalid_instrument.status_code == 422
     assert invalid_instrument.json()["code"] == "invalid_value"
+
+
+@pytest.mark.anyio
+async def test_market_news_without_configured_feeds_returns_empty_unconfigured_response() -> None:
+    app = create_app(
+        Settings(environment="test"),
+        market_data_provider=FakeMarketDataProvider(),
+        readiness_probes=(),
+        fundamentals_provider=FakeFundamentalsProvider(),
+        news_provider=FakeNewsProvider(),
+    )
+    async with AsyncClient(
+        transport=ASGITransport(app=app, raise_app_exceptions=False),
+        base_url="http://testserver",
+    ) as client:
+        response = await client.get("/api/v1/news")
+
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "configured": False}

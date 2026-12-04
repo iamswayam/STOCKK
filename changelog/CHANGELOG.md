@@ -4,6 +4,14 @@ This log records product capabilities in plain English.
 Newest versions appear first; open a feature link for details.
 Limits and missing data are stated rather than hidden.
 
+## v0.6.0 — Read-only live market data · 2026-12-04, IST · Stage L1
+
+> You can search NSE/BSE instruments and stream prices locally, with delayed Yahoo fallback.
+- Kotak Neo login and market-data streaming are optional; disabled by default and read-only.
+- Symbol search uses a daily cached scrip master; SSE marks each tick's source and delay.
+- No-feed market news now returns an empty list and `configured: false`.
+- Live login was not tested; the owner must run the smoke script during market hours.
+
 ## v0.5.0 — Company facts and market headlines · 2026-12-03, IST · Stage 5 (PR #5)
 
 > You can request selected company figures and recent headlines, when an approved news source is configured.

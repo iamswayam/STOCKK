@@ -79,8 +79,23 @@ The history end date is inclusive and the maximum range is five years. Yahoo Fin
 unofficial source; it may rate-limit or change without notice. The cache's local readiness probe
 does not check Yahoo or news-feed availability. Fundamentals use retrieval time as `as_of` because
 Yahoo does not provide a reliable snapshot date. Missing fundamentals are returned as `null` and
-listed in `missing_fields`. News routes return 503 when all configured feeds fail or no feed is
-configured.
+listed in `missing_fields`. `GET /api/v1/news` returns an empty list with `configured: false` when
+no feeds are configured; configured feeds that fail still return 503.
+
+## Live data setup
+
+Kotak Neo is optional and disabled by default. Keep the app on the local machine and never expose
+it publicly. To enable the read-only live stream, set `STOCKK_BROKER_ENABLED=true` in `backend/.env`
+and fill the five empty `KOTAK_*` values from the owner's Trade API account. The app generates
+TOTP from the stored secret and retries connection five times; Yahoo remains the delayed fallback.
+
+Use `/api/v1/broker/status` to check connection state, `/api/v1/search?q=RELIANCE` for instruments,
+and `/api/v1/stream?symbols=NSE:RELIANCE,NSE:TCS` for server-sent quote events. The live smoke
+script starts a second broker session; do not run it while NiftyBot has an open trade:
+
+```shell
+uv run python scripts/kotak_smoke.py
+```
 
 Run the explicitly live smoke checks manually (each contacts an external source; do not retry):
 
