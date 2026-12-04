@@ -4,38 +4,40 @@
 Evidence-driven, read-only research for Indian equity markets.
 
 ## Current stage and status
-L1 implemented on `feat/l1-live-data`; offline validation and PR remain. Live login was not run.
-S5 is merged as PR #5. PR #6 is closed unmerged; its branch remains for reference.
+L2 terminal UI and backend timestamp/SSE rounding fixes are on `feat/l2-terminal-ui`.
+PR #10 is merged. Kotak TOTP/MPIN and the live WebSocket connected in the owner's session.
 
 ## Architecture
-- Domain -> application -> agents / infrastructure / interfaces.
-- Bootstrap wires adapters; outside services sit behind application ports.
-- Domain and application expose Instruments and LiveTicks, never broker tokens.
-- Kotak SDK and TOTP dependencies are isolated under `infrastructure/kotak`.
-- Evidence retains source and retrieval provenance; the backend stays read-only.
+- Domain -> application -> agents / infrastructure / interfaces; bootstrap wires adapters.
+- External services sit behind application ports; domain and application stay framework-free.
+- Kotak SDK and WebSocket details stay inside `infrastructure/kotak`.
+- Evidence retains source and retrieval provenance; the backend has no order execution.
 
 ## What exists
-Yahoo quotes/history and fundamentals, headlines, health/readiness, broker status, symbol search,
-and SSE quotes with delayed Yahoo fallback. Broker access is disabled by default.
+Yahoo quotes/history/fundamentals, headlines, broker status, search, SSE, and local Preact terminal.
+Kotak is optional; the UI can display delayed Yahoo data without broker credentials.
 
 ## What does not exist yet
-No LLM, research agent, supervisor, persistence, portfolio context, or new frontend.
+No LLM, research agent, supervisor, persistence, or portfolio context.
 
 ## Key decisions
-Kotak Neo is owner-selected; token availability and the two-session risk with NiftyBot remain
-unverified. Zerodha Kite was rejected: its free plan lacks market data; paid is Rs 500/month.
-Yahoo remains fallback and fundamentals source. The UI will be rebuilt with Preact, plain CSS,
-no router/component kit, Source Sans 3 with tabular figures, Light/Dark, under 40 KB JavaScript.
-Broker data is personal-use only; credentials and session tokens are never written to disk.
+Kotak Neo is owner-selected; keep the app local and read-only. Yahoo is delayed fallback and the
+fundamentals source. Frontend uses Preact, strict TypeScript, one CSS file, no router or component
+kit, one latin Source Sans 3 variable font, and Light/Dark/System themes. Prices remain decimal
+strings for display; numbers are used for chart coordinates only.
 
 ## Next step
-Complete L1.1 checks and push to existing PR #10 without merging; owner runs live checks.
-L1.1 reports sanitized Kotak failure stage/reason, stops credential retries, and rate-limits new login cycles to 10 minutes.
-Owner-run login-only check: `uv run python scripts/kotak_login_check.py --method sdk` or `--method niftybot`; no live check was run.
+Review the PR and CI. The requested <80 dependency budget was not met: npm resolves 88 installed packages.
+
+## Frontend map and commands
+`frontend/src`: main.tsx, App.tsx, api.ts, stream.ts, store.ts, format.ts, Watchlist.tsx,
+Search.tsx, StockPanel.tsx, Chart.tsx, theme.ts, styles.css. Four pure Node test files are in tests/.
+From `backend/`: `uv run uvicorn stockk.main:app` with `STOCKK_BROKER_ENABLED=false`.
+From `frontend/`: `npm ci`; `npm run dev`. Quality: `npm run typecheck`, `npm test`, `npm run build`.
+Vite proxies `/api` and `/health` to `127.0.0.1:8000`; decimals remain strings except chart math.
+Latest build: JS 11.09 KB gzip, CSS 2.38 KB gzip, latin variable font 28.87 KB. Package lock has 138 non-root entries.
 
 ## Pointers
-- Endpoints: `GET /api/v1/broker/status`, `GET /api/v1/search?q=&limit=10`,
-  `GET /api/v1/stream?symbols=NSE:RELIANCE,NSE:TCS`, and `GET /api/v1/news`.
-- LiveTick: Instrument, Decimal price/previous-close/OHLC, integer volume, UTC `as_of`;
-  `change_percent` uses percentage points. Stream events label `source` and `delayed`.
+- Endpoints: `/api/v1/broker/status`, `/api/v1/search`, `/api/v1/stream`, `/api/v1/instruments/{exchange}/{symbol}/history`.
+- LiveTick `as_of` is UTC; Kotak wall-clock timestamps are interpreted as IST. SSE changes use 2-place half-even strings.
 - [Checklist](../docs/checklist/v1-checklist.md) · [Architecture](../docs/architecture/README.md)
