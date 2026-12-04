@@ -20,6 +20,12 @@ _ISIN = re.compile(r"IN[A-Z0-9]{10}\Z")
 _EXCHANGE_SEGMENTS = {"NSE": "nse_cm", "BSE": "bse_cm"}
 
 
+class KotakScripMasterResponseError(Exception):
+    def __init__(self, response: object) -> None:
+        self.response = response
+        super().__init__("Kotak returned an unusable scrip-master response.")
+
+
 @dataclass(frozen=True, slots=True)
 class _Scrip:
     instrument: Instrument
@@ -68,7 +74,7 @@ class KotakScripMaster:
         data = response.get("data") if isinstance(response, dict) else None
         file_paths = data.get("filesPaths") if isinstance(data, dict) else None
         if not isinstance(file_paths, list):
-            raise ExternalServiceUnavailableError()
+            raise KotakScripMasterResponseError(response)
 
         urls: dict[str, str] = {}
         for segment in paths:
@@ -81,7 +87,7 @@ class KotakScripMaster:
                 None,
             )
             if url is None:
-                raise ExternalServiceUnavailableError()
+                raise KotakScripMasterResponseError(response)
             urls[segment] = url
 
         self._cache_path.mkdir(parents=True, exist_ok=True)

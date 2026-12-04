@@ -29,7 +29,9 @@ no router/component kit, Source Sans 3 with tabular figures, Light/Dark, under 4
 Broker data is personal-use only; credentials and session tokens are never written to disk.
 
 ## Next step
-Run the specified backend checks, then open the L1 PR without merging. Owner runs the live smoke test.
+Complete L1.1 checks and push to existing PR #10 without merging; owner runs live checks.
+L1.1 reports sanitized Kotak failure stage/reason, stops credential retries, and rate-limits new login cycles to 10 minutes.
+Owner-run login-only check: `uv run python scripts/kotak_login_check.py --method sdk` or `--method niftybot`; no live check was run.
 
 ## Pointers
 - Endpoints: `GET /api/v1/broker/status`, `GET /api/v1/search?q=&limit=10`,

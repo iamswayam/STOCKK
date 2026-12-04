@@ -43,6 +43,8 @@ async def broker_status(request: Request) -> BrokerStatusResponse:
         mode=mode,
         state=state,
         last_tick_at=feed.last_tick_at if feed is not None else None,
+        last_error_stage=feed.last_error_stage if feed is not None else None,
+        last_error_reason=feed.last_error_reason if feed is not None else None,
     )
 
 

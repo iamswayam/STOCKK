@@ -13,12 +13,18 @@ from stockk.core.config import Settings
 from stockk.domain.errors import InvalidValueError
 from stockk.domain.market.instrument import Instrument
 from stockk.domain.market.live_tick import LiveTick
-from stockk.infrastructure.kotak.auth import create_client, login
+from stockk.infrastructure.kotak.auth import (
+    KotakStage,
+    KotakStageError,
+    create_client,
+    login,
+    make_stage_failure,
+)
 from stockk.infrastructure.kotak.scrip_master import KotakScripMaster
 
 _logger = structlog.get_logger(__name__)
 _QUEUE_SIZE = 512
-_MAX_ATTEMPTS = 5
+_MAX_ATTEMPTS = 3
 
 
 class KotakLiveFeed:
@@ -27,6 +33,8 @@ class KotakLiveFeed:
         self._directory = directory
         self._state: Literal["connecting", "connected", "failed"] = "connecting"
         self._last_tick_at: datetime | None = None
+        self._last_error_stage: KotakStage | None = None
+        self._last_error_reason: str | None = None
         self._queue: asyncio.Queue[LiveTick] = asyncio.Queue(maxsize=_QUEUE_SIZE)
         self._desired: dict[str, Instrument] = {}
         self._websocket: Any | None = None
@@ -40,6 +48,14 @@ class KotakLiveFeed:
     @property
     def last_tick_at(self) -> datetime | None:
         return self._last_tick_at
+
+    @property
+    def last_error_stage(self) -> KotakStage | None:
+        return self._last_error_stage
+
+    @property
+    def last_error_reason(self) -> str | None:
+        return self._last_error_reason
 
     async def start(self) -> None:
         if self._task is None:
@@ -76,13 +92,34 @@ class KotakLiveFeed:
             yield await self._queue.get()
 
     async def _run(self) -> None:
+        cycle_id = object()
         for attempt in range(_MAX_ATTEMPTS):
             self._state = "connecting"
+            stage: KotakStage = "login_totp"
+            client: Any | None = None
             try:
-                client = await asyncio.to_thread(create_client, self._settings)
-                await asyncio.to_thread(self._directory.refresh_if_needed, client)
-                await asyncio.to_thread(login, client, self._settings)
-                websocket = client.create_websocket()
+                created_client = await asyncio.to_thread(create_client, self._settings)
+                client = created_client
+                stage = "scrip_master"
+                try:
+                    await asyncio.to_thread(self._directory.refresh_if_needed, created_client)
+                except Exception as exc:
+                    raise make_stage_failure(
+                        "scrip_master", exc, self._settings, client=client
+                    ) from None
+                stage = "login_totp"
+                try:
+                    await asyncio.to_thread(
+                        login, created_client, self._settings, cycle_id=cycle_id
+                    )
+                except KotakStageError:
+                    raise
+                except Exception as exc:
+                    raise make_stage_failure(
+                        "login_totp", exc, self._settings, client=client
+                    ) from None
+                stage = "websocket_connect"
+                websocket = created_client.create_websocket()
                 async with websocket:
                     async with self._lock:
                         tokens = [
@@ -107,20 +144,38 @@ class KotakLiveFeed:
                         if tick is not None:
                             self._last_tick_at = tick.as_of
                             self._offer(tick)
-                raise RuntimeError("Kotak market-data stream disconnected.")
+                raise ConnectionError("Kotak market-data stream disconnected.")
             except asyncio.CancelledError:
                 raise
-            except Exception as exc:
-                self._websocket = None
-                _logger.warning(
-                    "Kotak market-data connection attempt failed",
-                    attempt=attempt + 1,
-                    error_type=type(exc).__name__,
-                )
-                if attempt + 1 == _MAX_ATTEMPTS:
+            except KotakStageError as failure:
+                self._record_failure(failure, attempt + 1)
+                if (
+                    not failure.retryable
+                    or failure.credential_error
+                    or attempt + 1 == _MAX_ATTEMPTS
+                ):
                     self._state = "failed"
                     return
                 await asyncio.sleep(2**attempt)
+            except Exception as exc:
+                self._websocket = None
+                stage_failure = make_stage_failure(stage, exc, self._settings, client=client)
+                self._record_failure(stage_failure, attempt + 1)
+                if not stage_failure.retryable or attempt + 1 == _MAX_ATTEMPTS:
+                    self._state = "failed"
+                    return
+                await asyncio.sleep(2**attempt)
+
+    def _record_failure(self, failure: KotakStageError, attempt: int) -> None:
+        self._last_error_stage = failure.stage
+        self._last_error_reason = failure.reason
+        self._websocket = None
+        _logger.warning(
+            "Kotak market-data connection attempt failed",
+            stage=failure.stage,
+            reason=failure.reason,
+            attempt=attempt,
+        )
 
     def _offer(self, tick: LiveTick) -> None:
         if self._queue.full():

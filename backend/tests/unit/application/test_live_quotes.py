@@ -27,6 +27,14 @@ class FakeFeed:
     def last_tick_at(self) -> datetime | None:
         return None
 
+    @property
+    def last_error_stage(self) -> None:
+        return None
+
+    @property
+    def last_error_reason(self) -> None:
+        return None
+
     async def start(self) -> None:
         return
 
