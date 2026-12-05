@@ -215,7 +215,7 @@ function Overview({
         <Metric label="Prev close" value={formatRupees(tick?.previous_close)} />
         <Metric label="Volume" value={formatVolume(tick?.volume)} />
       </div>
-      <Chart bars={bars} loading={loading} error={error} range={range} onRangeChange={setRange} tick={tick} />
+      <Chart bars={bars} loading={loading} error={error} range={range} onRangeChange={setRange} />
     </>
   );
 }

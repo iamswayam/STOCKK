@@ -11,13 +11,6 @@ Limits and missing data are stated rather than hidden.
 - Headlines are deduplicated, newest-first, throttled, and cached for 15 minutes with stale-if-error.
 - The headlines rail credits the GDELT Project; the broker remains disabled.
 
-## v0.9.0 — Candles · 2026-12-05, IST · Stage C1
-
-> Daily candlesticks and volume add an interactive view of price history.
-- Candles or close line, with 1M, 3M, 6M, 1Y, and 5Y ranges.
-- Only non-delayed Kotak ticks update the selected day's candle; live updates were not browser-verified.
-- Lightweight Charts is lazy-loaded and includes its required attribution and license.
-
 ## v0.8.0 — Technicals and a newspaper look · 2026-12-05, IST · Stage T1
 
 > Daily technical indicators and company fundamentals now sit beside headlines in the local terminal.
