@@ -72,8 +72,11 @@ async def get_instrument_news(
     exchange: Exchange,
     symbol: str,
     provider: Annotated[NewsProvider, Depends(get_news_provider)],
+    settings: Annotated[Settings, Depends(get_settings)],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> NewsResponse:
+    if not settings.news_feed_urls:
+        return NewsResponse(items=(), configured=False)
     instrument = Instrument(symbol=symbol, exchange=exchange)
     result = await GetNews(provider)(instrument, limit)
     return _news_response(provider, result)

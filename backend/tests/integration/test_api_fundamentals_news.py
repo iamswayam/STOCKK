@@ -178,10 +178,15 @@ async def test_new_routes_map_provider_failures_to_problem_json(
             "/api/v1/news",
             headers={"X-Request-ID": "failure-news"},
         )
+        instrument_news_response = await client.get(
+            "/api/v1/instruments/NSE/TCS/news",
+            headers={"X-Request-ID": "failure-instrument-news"},
+        )
 
     for response, request_id in (
         (fundamentals_response, "failure-fund"),
         (news_response, "failure-news"),
+        (instrument_news_response, "failure-instrument-news"),
     ):
         assert response.status_code == status
         assert response.headers["content-type"].startswith("application/problem+json")
@@ -203,7 +208,7 @@ async def test_news_route_validates_limit_and_invalid_instrument() -> None:
 
 
 @pytest.mark.anyio
-async def test_market_news_without_configured_feeds_returns_empty_unconfigured_response() -> None:
+async def test_news_without_configured_feeds_returns_empty_unconfigured_response() -> None:
     app = create_app(
         Settings(environment="test"),
         market_data_provider=FakeMarketDataProvider(),
@@ -215,7 +220,9 @@ async def test_market_news_without_configured_feeds_returns_empty_unconfigured_r
         transport=ASGITransport(app=app, raise_app_exceptions=False),
         base_url="http://testserver",
     ) as client:
-        response = await client.get("/api/v1/news")
+        market_response = await client.get("/api/v1/news")
+        instrument_response = await client.get("/api/v1/instruments/NSE/TCS/news")
 
-    assert response.status_code == 200
-    assert response.json() == {"items": [], "configured": False}
+    for response in (market_response, instrument_response):
+        assert response.status_code == 200
+        assert response.json() == {"items": [], "configured": False}

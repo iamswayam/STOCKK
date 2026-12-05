@@ -351,7 +351,8 @@ async def test_yahoo_fundamentals_normalize_metrics_and_missing_values() -> None
         "trailingPE": 12.5,
         "priceToBook": 2.25,
         "trailingEps": 5.5,
-        "dividendYield": 0.02,
+        "trailingAnnualDividendYield": 0.02,
+        "dividendYield": 0.45,
         "returnOnEquity": 0.18,
         "debtToEquity": 45.0,
         "totalRevenue": 5000,
@@ -386,6 +387,31 @@ async def test_yahoo_fundamentals_normalize_metrics_and_missing_values() -> None
         "revenue",
         "net_income",
     )
+
+
+@pytest.mark.anyio
+async def test_yahoo_dividend_yield_falls_back_to_percentage_points() -> None:
+    gateway = FakeGateway()
+    gateway.fundamentals_data = {
+        "trailingAnnualDividendYield": 0.0,
+        "dividendYield": 0.45,
+        "dividendRate": 6.0,
+        "currentPrice": 1341.6,
+    }
+
+    result = await YahooMarketDataProvider(gateway, clock=lambda: NOW).get_fundamentals(INSTRUMENT)
+
+    assert result.value.dividend_yield == Decimal("0.0045")
+
+
+@pytest.mark.anyio
+async def test_yahoo_dividend_yield_above_sanity_limit_is_missing() -> None:
+    gateway = FakeGateway()
+    gateway.fundamentals_data = {"marketCap": 1, "dividendYield": 30}
+
+    result = await YahooMarketDataProvider(gateway, clock=lambda: NOW).get_fundamentals(INSTRUMENT)
+
+    assert result.value.dividend_yield is None
 
 
 @pytest.mark.anyio

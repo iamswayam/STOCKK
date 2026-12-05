@@ -5,6 +5,8 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
+import structlog
+
 from stockk.application.errors import (
     ExternalServiceUnavailableError,
     NotFoundError,
@@ -25,6 +27,8 @@ from stockk.infrastructure.market_data.yahoo_gateway import (
     YahooNoDataError,
     YahooRateLimitError,
 )
+
+_logger = structlog.get_logger(__name__)
 
 
 def _utc_now() -> datetime:
@@ -158,13 +162,13 @@ class YahooMarketDataProvider(MarketDataProvider, FundamentalsProvider):
                     ("pe_ratio", "trailingPE", False),
                     ("pb_ratio", "priceToBook", False),
                     ("eps", "trailingEps", False),
-                    ("dividend_yield", "dividendYield", False),
                     ("roe", "returnOnEquity", False),
                     ("debt_to_equity", "debtToEquity", True),
                     ("revenue", "totalRevenue", False),
                     ("net_income", "netIncomeToCommon", False),
                 )
             }
+            values["dividend_yield"] = _dividend_yield(data)
             if all(value is None for value in values.values()):
                 raise NotFoundError()
             snapshot = FundamentalsSnapshot(
@@ -194,3 +198,19 @@ def _fundamental_decimal(data: dict[str, object], key: str, *, as_ratio: bool) -
         return None
     converted = _as_decimal(value)
     return converted / Decimal("100") if as_ratio else converted
+
+
+def _dividend_yield(data: dict[str, object]) -> Decimal | None:
+    fraction = _fundamental_decimal(data, "trailingAnnualDividendYield", as_ratio=False)
+    percentage_points = _fundamental_decimal(data, "dividendYield", as_ratio=True)
+    value: Decimal | None
+    if fraction is not None and (
+        fraction != 0 or percentage_points is None or percentage_points == 0
+    ):
+        value = fraction
+    else:
+        value = percentage_points if percentage_points is not None else fraction
+    if value is not None and value > Decimal("0.25"):
+        _logger.warning("Yahoo dividend yield exceeded sanity limit", dividend_yield=str(value))
+        return None
+    return value
