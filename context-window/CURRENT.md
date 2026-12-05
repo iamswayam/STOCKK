@@ -4,8 +4,10 @@
 Evidence-driven, read-only research for Indian equity markets.
 
 ## Current stage and status
-C1 candlestick chart is implemented on `feat/c1-candles`; PR status is tracked on GitHub.
-Kotak remains disabled by default; live chart ticks have not been verified.
+N1 GDELT headlines are implemented on `feat/n1-gdelt-news`; PR status is tracked on GitHub.
+Kotak remains disabled by default. GDELT market query returned 6/10 relevant headlines; company
+queries were rate-limited during the one-time probe. Browser requests timed out with HTTP 503, so
+live headline items were not verified.
 
 ## Architecture
 - Domain -> application -> agents / infrastructure / interfaces; bootstrap wires adapters.
@@ -23,9 +25,10 @@ Weight-only latin font is 50.94 KB; optical-size build is 122.36 KB and exceeds 
 Desktop is watchlist 320px | main fluid | rail 340px; narrower widths stack panels below 1200px.
 Chart ranges are 1M, 3M, 6M, 1Y, and 5Y; delayed/Yahoo ticks never modify candles.
 Only non-delayed `kotak-neo` ticks update the selected instrument's IST-day candle.
+Headlines use GDELT DOC 2.0, India/English filters, links only, and a 15-minute stale-if-error cache.
 
 ## Next step
-Review PR and CI; live tick updates were not verified.
+Review N1 PR and CI; verify GDELT company relevance again after API rate limiting subsides.
 
 ## Pointers
 - Endpoints: `/api/v1/instruments/{exchange}/{symbol}/technicals`, `/fundamentals`, `/news`,

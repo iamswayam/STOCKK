@@ -1,9 +1,11 @@
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, cast
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 
+from stockk.application.errors import ExternalServiceUnavailableError
 from stockk.application.ports.fundamentals import FundamentalsProvider
+from stockk.application.ports.instrument_directory import InstrumentDirectory
 from stockk.application.ports.news import NewsProvider
 from stockk.application.use_cases.get_fundamentals import GetFundamentals
 from stockk.application.use_cases.get_news import GetNews, NewsResult
@@ -69,15 +71,16 @@ async def get_fundamentals(
     response_model_exclude_none=True,
 )
 async def get_instrument_news(
+    request: Request,
     exchange: Exchange,
     symbol: str,
     provider: Annotated[NewsProvider, Depends(get_news_provider)],
     settings: Annotated[Settings, Depends(get_settings)],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> NewsResponse:
-    if not settings.news_feed_urls:
+    if not _news_is_configured(settings):
         return NewsResponse(items=(), configured=False)
-    instrument = Instrument(symbol=symbol, exchange=exchange)
+    instrument = _instrument_for_news(request, Instrument(symbol=symbol, exchange=exchange))
     result = await GetNews(provider)(instrument, limit)
     return _news_response(provider, result)
 
@@ -88,7 +91,7 @@ async def get_market_news(
     settings: Annotated[Settings, Depends(get_settings)],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> NewsResponse:
-    if not settings.news_feed_urls:
+    if not _news_is_configured(settings):
         return NewsResponse(items=(), configured=False)
     result = await GetNews(provider)(None, limit)
     return _news_response(provider, result)
@@ -96,6 +99,7 @@ async def get_market_news(
 
 def _news_response(provider: NewsProvider, result: NewsResult) -> NewsResponse:
     return NewsResponse(
+        configured=True,
         items=tuple(
             NewsItemResponse(
                 title=item.title,
@@ -109,6 +113,24 @@ def _news_response(provider: NewsProvider, result: NewsResult) -> NewsResponse:
         source_provider=provider.name,
         retrieved_at=result.retrieved_at,
         from_cache=result.from_cache,
+    )
+
+
+def _news_is_configured(settings: Settings) -> bool:
+    return settings.news_source == "gdelt" or (
+        settings.news_source == "rss" and bool(settings.news_feed_urls)
+    )
+
+
+def _instrument_for_news(request: Request, instrument: Instrument) -> Instrument:
+    directory = cast(InstrumentDirectory, request.app.state.instrument_directory)
+    try:
+        matches = directory.search(instrument.symbol, 50)
+    except ExternalServiceUnavailableError:
+        return instrument
+    return next(
+        (match for match in matches if match.key == instrument.key and match.name),
+        instrument,
     )
 
 

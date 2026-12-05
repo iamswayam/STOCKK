@@ -20,6 +20,7 @@ def clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "STOCKK_HISTORY_TTL_SECONDS",
         "STOCKK_FUNDAMENTALS_TTL_SECONDS",
         "STOCKK_NEWS_TTL_SECONDS",
+        "STOCKK_NEWS_SOURCE",
         "STOCKK_NEWS_FEED_URLS",
         "STOCKK_NEWS_HTTP_TIMEOUT_SECONDS",
         "STOCKK_NEWS_MAX_ITEMS",
@@ -52,6 +53,7 @@ def test_settings_defaults() -> None:
     assert settings.history_ttl_seconds == 21600
     assert settings.fundamentals_ttl_seconds == 86400
     assert settings.news_ttl_seconds == 900
+    assert settings.news_source == "gdelt"
     assert settings.news_feed_urls == ()
     assert settings.news_http_timeout_seconds == 10
     assert settings.news_max_items == 50
@@ -67,6 +69,7 @@ def test_environment_variables_override_defaults(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setenv("STOCKK_ENVIRONMENT", "production")
     monkeypatch.setenv("STOCKK_LOG_LEVEL", "WARNING")
     monkeypatch.setenv("STOCKK_LOG_FORMAT", "json")
+    monkeypatch.setenv("STOCKK_NEWS_SOURCE", "rss")
 
     settings = get_settings()
 
@@ -74,6 +77,7 @@ def test_environment_variables_override_defaults(monkeypatch: pytest.MonkeyPatch
     assert settings.environment == "production"
     assert settings.log_level == "WARNING"
     assert settings.log_format == "json"
+    assert settings.news_source == "rss"
 
 
 def test_get_settings_returns_cached_instance(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -166,6 +170,7 @@ def test_enabled_broker_reports_missing_credential_names() -> None:
         {"news_ttl_seconds": 0},
         {"news_http_timeout_seconds": 0},
         {"news_max_items": 51},
+        {"news_source": "google-news"},
     ],
 )
 def test_news_settings_reject_invalid_values(values: dict[str, object]) -> None:
