@@ -6,6 +6,11 @@ from fastapi import APIRouter, Depends, Query
 from stockk.application.ports.market_data import MarketDataProvider
 from stockk.application.use_cases.get_price_history import GetPriceHistory
 from stockk.application.use_cases.get_quote import GetQuote
+from stockk.application.use_cases.get_technicals import (
+    GetTechnicals,
+    TechnicalsResult,
+    TechnicalValue,
+)
 from stockk.domain.market.instrument import Exchange, Instrument
 from stockk.interfaces.api.dependencies import get_market_data_provider
 from stockk.interfaces.api.schemas.market_data import (
@@ -13,6 +18,16 @@ from stockk.interfaces.api.schemas.market_data import (
     PriceBarResponse,
     PriceHistoryResponse,
     QuoteResponse,
+)
+from stockk.interfaces.api.schemas.technicals import (
+    BollingerResponse,
+    IndicatorValueResponse,
+    MacdResponse,
+    MomentumIndicatorsResponse,
+    RangeIndicatorsResponse,
+    TechnicalsResponse,
+    TrendIndicatorsResponse,
+    VolatilityIndicatorsResponse,
 )
 
 router = APIRouter(prefix="/api/v1/instruments", tags=["market-data"])
@@ -80,4 +95,63 @@ async def get_price_history(
         source_provider=result.source.provider,
         retrieved_at=result.retrieved_at,
         from_cache=result.from_cache,
+    )
+
+
+@router.get("/{exchange}/{symbol}/technicals", response_model=TechnicalsResponse)
+async def get_technicals(
+    exchange: Exchange,
+    symbol: str,
+    provider: Annotated[MarketDataProvider, Depends(get_market_data_provider)],
+) -> TechnicalsResponse:
+    instrument = Instrument(symbol=symbol, exchange=exchange)
+    result = await GetTechnicals(provider)(instrument)
+    return _technicals_response(instrument, result)
+
+
+def _indicator_value(value: TechnicalValue) -> IndicatorValueResponse:
+    return IndicatorValueResponse(
+        value=str(value.value) if value.value is not None else None,
+        signal=value.signal,
+        evidence_id=value.evidence_id,
+    )
+
+
+def _technicals_response(instrument: Instrument, result: TechnicalsResult) -> TechnicalsResponse:
+    return TechnicalsResponse(
+        symbol=instrument.symbol,
+        exchange=instrument.exchange.value,
+        trend=TrendIndicatorsResponse(
+            sma20=_indicator_value(result.trend.sma20),
+            sma50=_indicator_value(result.trend.sma50),
+            sma200=_indicator_value(result.trend.sma200),
+            price=_indicator_value(result.trend.price),
+        ),
+        momentum=MomentumIndicatorsResponse(
+            rsi14=_indicator_value(result.momentum.rsi14),
+            macd=MacdResponse(
+                line=_indicator_value(result.momentum.macd_line),
+                signal=_indicator_value(result.momentum.macd_signal),
+                histogram=_indicator_value(result.momentum.macd_histogram),
+            ),
+        ),
+        volatility=VolatilityIndicatorsResponse(
+            bollinger=BollingerResponse(
+                middle=_indicator_value(result.volatility.bollinger_middle),
+                upper=_indicator_value(result.volatility.bollinger_upper),
+                lower=_indicator_value(result.volatility.bollinger_lower),
+                percent_b=_indicator_value(result.volatility.percent_b),
+            ),
+            atr14=_indicator_value(result.volatility.atr14),
+        ),
+        range=RangeIndicatorsResponse(
+            high=_indicator_value(result.range.high),
+            low=_indicator_value(result.range.low),
+            pct_from_high=_indicator_value(result.range.pct_from_high),
+            pct_from_low=_indicator_value(result.range.pct_from_low),
+        ),
+        bars_used=result.bars_used,
+        as_of=result.as_of,
+        from_cache=result.from_cache,
+        source_provider=result.source_provider,
     )
