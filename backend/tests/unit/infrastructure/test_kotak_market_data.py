@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -145,3 +146,24 @@ def test_sdk_market_picture_maps_to_live_tick(tmp_path: Path) -> None:
     assert str(tick.previous_close) == "122.0"
     assert tick.volume == 250
     assert tick.as_of.tzinfo is not None
+
+
+def test_kotak_wall_clock_timestamp_is_converted_from_ist_to_utc(tmp_path: Path) -> None:
+    directory = _directory(tmp_path)
+    message = {
+        "type": "scrip",
+        "exchange_segment": "nse_cm",
+        "instrument_token": "11536",
+        "last_traded_price": 123.45,
+        "open_price": 120.0,
+        "high_price": 124.0,
+        "low_price": 119.5,
+        "close_price": 122.0,
+        "last_update_time": int(datetime(2026, 12, 4, 9, 15, 55, tzinfo=UTC).timestamp()),
+        "volume_traded_today": 250,
+    }
+
+    tick = map_kotak_message(message, directory)
+
+    assert tick is not None
+    assert tick.as_of == datetime(2026, 12, 4, 3, 45, 55, tzinfo=UTC)

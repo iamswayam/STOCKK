@@ -4,6 +4,14 @@ This log records product capabilities in plain English.
 Newest versions appear first; open a feature link for details.
 Limits and missing data are stated rather than hidden.
 
+## v0.7.0 — A live terminal · 2026-12-04, IST · Stage L2
+
+> A local Preact terminal combines watchlists, streaming quotes, and daily closing history.
+- Search NSE/BSE instruments, save a 20-symbol watchlist, and switch themes.
+- Kotak timestamps are normalized from IST to UTC; SSE changes are rounded to two decimals.
+- The UI uses a local backend proxy and displays Yahoo quotes as delayed when Kotak is unavailable.
+- Research and education only; no order placement or investment advice.
+
 ## v0.6.0 — Read-only live market data · 2026-12-04, IST · Stage L1
 
 > You can search NSE/BSE instruments and stream prices locally, with delayed Yahoo fallback.

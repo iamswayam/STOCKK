@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import AsyncGenerator, AsyncIterator
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Annotated, Any, Literal, cast
 
 import structlog
@@ -257,14 +258,18 @@ def format_tick_event(tick: LiveTick, *, source: str, delayed: bool) -> str:
             "open": str(tick.open),
             "high": str(tick.high),
             "low": str(tick.low),
-            "change": str(tick.change),
-            "change_percent": str(tick.change_percent),
+            "change": _format_sse_decimal(tick.change),
+            "change_percent": _format_sse_decimal(tick.change_percent),
             "volume": tick.volume,
             "as_of": tick.as_of.isoformat(),
             "source": source,
             "delayed": delayed,
         },
     )
+
+
+def _format_sse_decimal(value: Decimal) -> str:
+    return format(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN), ".2f")
 
 
 def format_sse(event: str, data: object) -> str:

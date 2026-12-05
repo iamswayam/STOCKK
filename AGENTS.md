@@ -46,3 +46,5 @@ The owner is the only author. Be fast, minimal and safe.
 
 ## Final report (max 15 lines)
 What works, what was cut, what still fails, what the owner must decide.
+
+Frontend: Preact, one CSS file, one font; no new dependency without owner approval.

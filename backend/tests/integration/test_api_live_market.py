@@ -56,6 +56,24 @@ def test_sse_tick_status_and_heartbeat_formatting() -> None:
     assert format_heartbeat() == ": heartbeat\n\n"
 
 
+def test_sse_rounds_change_percent_to_two_places_half_even() -> None:
+    tick = LiveTick(
+        INSTRUMENT,
+        Decimal("100.03743355543909560530059145018"),
+        Decimal("100"),
+        Decimal("100"),
+        Decimal("101"),
+        Decimal("99"),
+        12,
+        datetime(2026, 12, 3, 10, 0, tzinfo=UTC),
+    )
+
+    event = format_tick_event(tick, source="yfinance", delayed=True)
+    data = json.loads(event.split("data: ", maxsplit=1)[1])
+
+    assert data["change_percent"] == "0.04"
+
+
 @pytest.mark.anyio
 async def test_stream_rejects_more_than_thirty_symbols_with_problem_response() -> None:
     app = create_app(

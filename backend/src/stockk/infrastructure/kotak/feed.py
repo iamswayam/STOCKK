@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Mapping
 from contextlib import suppress
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Literal
 
@@ -25,6 +25,7 @@ from stockk.infrastructure.kotak.scrip_master import KotakScripMaster
 _logger = structlog.get_logger(__name__)
 _QUEUE_SIZE = 512
 _MAX_ATTEMPTS = 3
+_KOTAK_TIMEZONE = timezone(timedelta(hours=5, minutes=30))
 
 
 class KotakLiveFeed:
@@ -202,7 +203,8 @@ def map_kotak_message(
     if timestamp <= 0:
         return None
     try:
-        as_of = datetime.fromtimestamp(timestamp, UTC)
+        broker_wall_time = datetime.fromtimestamp(timestamp, UTC).replace(tzinfo=_KOTAK_TIMEZONE)
+        as_of = broker_wall_time.astimezone(UTC)
         return LiveTick(
             instrument=instrument,
             price=_decimal(message.get("last_traded_price"), "last_traded_price"),

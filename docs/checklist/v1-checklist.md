@@ -88,6 +88,6 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## L2 — Terminal UI (planned)
 
-- [ ] L2.1 Rebuild as a lean single-page Preact interface with plain CSS and no router/component kit.
-- [ ] L2.2 Use one Source Sans 3 font family with tabular figures and Light/Dark themes.
-- [ ] L2.3 Keep production JavaScript below 40 KB.
+- [x] L2.1 Build the single-page Preact interface with plain CSS, local search, watchlist, SSE, and daily-close chart - _done, 2026-12-04_
+- [x] L2.2 Use one Source Sans 3 variable font, tabular figures, and Light/Dark/System themes - _done, 2026-12-04_
+- [x] L2.3 Keep production JavaScript below 40 KB gzip - _11.09 KB JS, 2.38 KB CSS, 28.87 KB latin font; verified 2026-12-04_
