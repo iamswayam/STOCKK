@@ -101,3 +101,7 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 ## C1 — Candlestick chart
 
 - [x] C1.1 Add lazy Lightweight Charts candlesticks, volume, ranges, attribution, and bounded Kotak live-candle updates - _done, 2026-12-05_
+
+## N1 — GDELT news index
+
+- [x] N1.1 Add terms-approved GDELT headlines, source selection, cache/throttle safeguards, and rail attribution - _done, 2026-12-05_

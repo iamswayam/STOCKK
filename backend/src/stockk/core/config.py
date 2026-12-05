@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     history_ttl_seconds: int = Field(default=21600, gt=0)
     fundamentals_ttl_seconds: int = Field(default=86400, gt=0)
     news_ttl_seconds: int = Field(default=900, gt=0)
+    news_source: Literal["gdelt", "rss", "none"] = "gdelt"
     news_feed_urls: tuple[str, ...] = ()
     news_http_timeout_seconds: int = Field(default=10, gt=0)
     news_max_items: int = Field(default=50, ge=1, le=50)
