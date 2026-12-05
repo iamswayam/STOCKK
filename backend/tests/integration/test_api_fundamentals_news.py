@@ -87,6 +87,11 @@ class FakeNewsProvider:
         return Sourced((item,), SOURCE, NOW, True)
 
 
+class EmptyInstrumentDirectory:
+    def search(self, _query: str, _limit: int) -> tuple[Instrument, ...]:
+        return ()
+
+
 def build_client(
     fundamentals: FakeFundamentalsProvider,
     news: FakeNewsProvider,
@@ -97,6 +102,7 @@ def build_client(
         readiness_probes=(),
         fundamentals_provider=fundamentals,
         news_provider=news,
+        instrument_directory=EmptyInstrumentDirectory(),
     )
     return AsyncClient(
         transport=ASGITransport(app=app, raise_app_exceptions=False),
@@ -210,7 +216,7 @@ async def test_news_route_validates_limit_and_invalid_instrument() -> None:
 @pytest.mark.anyio
 async def test_news_without_configured_feeds_returns_empty_unconfigured_response() -> None:
     app = create_app(
-        Settings(environment="test"),
+        Settings(environment="test", news_source="none"),
         market_data_provider=FakeMarketDataProvider(),
         readiness_probes=(),
         fundamentals_provider=FakeFundamentalsProvider(),
@@ -226,3 +232,37 @@ async def test_news_without_configured_feeds_returns_empty_unconfigured_response
     for response in (market_response, instrument_response):
         assert response.status_code == 200
         assert response.json() == {"items": [], "configured": False}
+
+
+@pytest.mark.anyio
+async def test_gdelt_news_is_configured_by_default() -> None:
+    class FakeInstrumentDirectory:
+        def search(self, query: str, limit: int) -> tuple[Instrument, ...]:
+            assert query == "RELIANCE"
+            assert limit == 50
+            return (Instrument("RELIANCE", Exchange.NSE, name="Reliance Industries Limited"),)
+
+    news = FakeNewsProvider()
+    app = create_app(
+        Settings(environment="test"),
+        market_data_provider=FakeMarketDataProvider(),
+        readiness_probes=(),
+        fundamentals_provider=FakeFundamentalsProvider(),
+        news_provider=news,
+        instrument_directory=FakeInstrumentDirectory(),
+    )
+    async with AsyncClient(
+        transport=ASGITransport(app=app, raise_app_exceptions=False),
+        base_url="http://testserver",
+    ) as client:
+        market_response = await client.get("/api/v1/news")
+        instrument_response = await client.get("/api/v1/instruments/NSE/RELIANCE/news")
+
+    assert market_response.status_code == 200
+    assert instrument_response.status_code == 200
+    assert market_response.json()["configured"] is True
+    assert instrument_response.json()["configured"] is True
+    assert news.requested_instruments == [
+        None,
+        Instrument("RELIANCE", Exchange.NSE, name="Reliance Industries Limited"),
+    ]

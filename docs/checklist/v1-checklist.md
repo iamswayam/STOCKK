@@ -97,3 +97,7 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 - [x] T1.1 Add Decimal technical indicators, deterministic signals, evidence, and API route - _done, 2026-12-05_
 - [x] T1.2 Add lazy Fundamentals and Technicals tabs with cached headline rail - _done, 2026-12-05_
 - [x] T1.3 Use Source Serif 4 and responsive three-column layout within bundle budgets - _done; browser checked, 2026-12-05_
+
+## N1 — GDELT news index
+
+- [x] N1.1 Add terms-approved GDELT headlines, source selection, cache/throttle safeguards, and rail attribution - _done, 2026-12-05_

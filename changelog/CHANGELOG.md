@@ -4,6 +4,13 @@ This log records product capabilities in plain English.
 Newest versions appear first; open a feature link for details.
 Limits and missing data are stated rather than hidden.
 
+## v0.10.0 — Headlines · 2026-12-05, IST · Stage N1
+
+> GDELT DOC 2.0 now provides India-focused company and market headlines, links only.
+- Requests are limited to English sources from India and the previous three days.
+- Headlines are deduplicated, newest-first, throttled, and cached for 15 minutes with stale-if-error.
+- The headlines rail credits the GDELT Project; the broker remains disabled.
+
 ## v0.8.0 — Technicals and a newspaper look · 2026-12-05, IST · Stage T1
 
 > Daily technical indicators and company fundamentals now sit beside headlines in the local terminal.

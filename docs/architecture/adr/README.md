@@ -17,3 +17,4 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0013 — Kotak Neo read-only live feed](./0013-live-broker-feed.md)
 - [0014 — Local terminal interface](./0014-terminal-ui.md)
 - [0015 — Newspaper typography](./0015-newspaper-typography.md)
+- [0017 — GDELT headlines index](./0017-gdelt-news-index.md)

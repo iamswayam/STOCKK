@@ -137,6 +137,8 @@ td { padding: 0 3px; white-space: nowrap; }
 .headline-item > a { display: -webkit-box; overflow: hidden; color: var(--ink); text-decoration: none; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .headline-item > a:hover { color: var(--accent); }
 .headline-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 11px; }
+.news-attribution { padding: 8px 12px; color: var(--muted); font-size: 10px; }
+.news-attribution a { color: inherit; }
 .plain-state, .notice { margin: 14px 0; color: var(--muted); }
 .watchlist-column .notice { padding: 0 10px; font-size: 12px; }
 footer { display: flex; align-items: center; padding: 0 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }

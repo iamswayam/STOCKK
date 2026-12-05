@@ -262,6 +262,14 @@ function HeadlinesRail({ instrument }: { instrument?: InstrumentRef }) {
         </ol>
       )}
       </div>
+      <footer class="news-attribution">
+        <small>
+          News index:{" "}
+          <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">
+            GDELT Project
+          </a>
+        </small>
+      </footer>
     </aside>
   );
 }
