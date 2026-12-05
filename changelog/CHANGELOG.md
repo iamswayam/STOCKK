@@ -10,6 +10,7 @@ Limits and missing data are stated rather than hidden.
 - Decimal-only SMA, EMA, MACD, RSI, Bollinger, ATR, and range values include source evidence IDs.
 - Technicals and fundamentals load on demand; headlines switch between one company and the market.
 - Financial statement totals display in crores; fractional ROE and yield display as percentages.
+- Dividend yield is normalized to a fraction, and company news explains when no feeds are enabled.
 - Source Serif 4 replaces the sans font; responsive panels fit desktop, tablet, and mobile.
 
 ## v0.7.0 — A live terminal · 2026-12-04, IST · Stage L2

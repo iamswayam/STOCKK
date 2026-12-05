@@ -4,8 +4,8 @@
 Evidence-driven, read-only research for Indian equity markets.
 
 ## Current stage and status
-T1 is implemented on `feat/t1-technicals-ui`; local checks and browser verification passed.
-Broker remained disabled; PR status and CI are tracked on GitHub.
+T1 is implemented on `feat/t1-technicals-ui`; PR #14 is open.
+Broker remains disabled; CI status is tracked on GitHub.
 
 ## Architecture
 - Domain -> application -> agents / infrastructure / interfaces; bootstrap wires adapters.
@@ -23,10 +23,10 @@ Weight-only latin font is 50.94 KB; optical-size build is 122.36 KB and exceeds 
 Desktop is watchlist 320px | main fluid | rail 340px; narrower widths stack rail below main or all panels.
 ROE and dividend yield are displayed as fractions times 100; debt/equity as a multiple.
 Market cap, revenue, and net income are rupees divided by 10,000,000 for crores.
-Yahoo returned dividend_yield=0.45; current UI follows the requested fraction rule and displays 45.00%.
+Yahoo returned dividendYield=0.45 percentage points; the normalized fraction displays about 0.4%.
 
 ## Next step
-Review the T1 PR and decide if the Yahoo dividend-yield magnitude needs normalization.
+Complete T1.1 fixes and check CI for open PR #14.
 
 ## Pointers
 - Endpoints: `/api/v1/instruments/{exchange}/{symbol}/technicals`, `/fundamentals`, `/news`,

@@ -39,19 +39,19 @@ unavailable; an empty/all-missing response maps to `NotFoundError`.
 | `trailingPE` | `pe_ratio` | finite Decimal |
 | `priceToBook` | `pb_ratio` | finite Decimal |
 | `trailingEps` | `eps` | finite Decimal |
-| `dividendYield` | `dividend_yield` | provider fraction, retained as fraction |
+| `trailingAnnualDividendYield` / `dividendYield` | `dividend_yield` | prefer the fraction; fallback percentage points divided by 100 |
 | `returnOnEquity` | `roe` | provider fraction, retained as fraction |
 | `debtToEquity` | `debt_to_equity` | provider percentage points divided by 100 |
 | `totalRevenue` | `revenue` | finite Decimal |
 | `netIncomeToCommon` | `net_income` | finite Decimal |
 
 Ratios use fractions (`0.12` means 12%); debt-to-equity is a ratio (`0.45` means debt is 45% of
-equity). The mapping is covered with synthetic values. In the one manual RELIANCE.NS sample from yfinance
-1.8.0, `dividendYield` was `0.44`, `returnOnEquity` was `0.08759`, and `debtToEquity` was `44.325`.
-The adapter retained the first two as fractions and normalized debt-to-equity to `0.44325`. This
-sample supports the selected unit convention but is not a guarantee of consistency across all
-instruments; recheck it if yfinance changes its data shape. The live smoke result is recorded in
-the S5 stage log.
+equity). The mapping is covered with synthetic values. In the 2026-12-05 RELIANCE.NS sample,
+`trailingAnnualDividendYield` was `0.0`, `dividendYield` was `0.45`, `dividendRate` was `6.0`, and
+`currentPrice` was `1341.6`; the annual dividend-to-price ratio was about `0.00447`. The fields
+support treating `dividendYield` as percentage points; when the fraction field is zero but the
+percentage-point field is nonzero, the latter is normalized and used. ROE remains a provider
+fraction and debt-to-equity percentage points are divided by 100.
 
 ## News flow
 
