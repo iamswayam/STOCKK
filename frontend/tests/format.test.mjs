@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatISTTime, formatPercent, formatRupees, formatSignedChange, formatVolume } from "../src/format.ts";
+import {
+  formatCrores,
+  formatFractionPercent,
+  formatISTTime,
+  formatMetricValue,
+  formatPercent,
+  formatRupees,
+  formatSignedChange,
+  formatVolume,
+} from "../src/format.ts";
 
 test("rupee values use Indian grouping and two decimal places", () => {
   assert.equal(formatRupees("1234567.5"), "₹12,34,567.50");
@@ -22,4 +31,16 @@ test("null formats as a dash and volume uses Indian grouping", () => {
 
 test("UTC timestamps display in IST", () => {
   assert.equal(formatISTTime("2026-12-04T03:45:55+00:00"), "09:15:55");
+});
+
+test("rupee values format in crores without losing large-number precision", () => {
+  assert.equal(formatCrores("18155164401664"), "18,15,516.44");
+});
+
+test("fundamental fractions convert to percentage points", () => {
+  assert.equal(formatFractionPercent("0.12"), "12.00%");
+});
+
+test("missing metrics render as an em dash", () => {
+  assert.equal(formatMetricValue(null), "—");
 });

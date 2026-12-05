@@ -10,7 +10,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@fontsource-variable/source-sans-3": "5.3.1",
+    "@fontsource-variable/source-serif-4": "5.3.1",
     "preact": "11.2.0"
   },
   "devDependencies": {

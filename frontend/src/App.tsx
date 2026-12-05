@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  fetchInstrumentNews,
+  fetchMarketNews,
+  type NewsItem,
+  type NewsResponse,
+} from "./api";
 import { Search } from "./Search";
 import { StockPanel } from "./StockPanel";
 import { Watchlist } from "./Watchlist";
+import { formatISTDateTime } from "./format";
 import { applyTheme, nextTheme, readThemeMode, type ThemeMode } from "./theme";
 import {
   addInstrument,
@@ -141,7 +148,7 @@ export function App() {
         </div>
       </header>
       <main class="terminal-grid">
-        <aside>
+        <aside class="watchlist-column">
           <Watchlist
             instruments={watchlist}
             ticks={ticks}
@@ -153,8 +160,128 @@ export function App() {
           {notice && <p class="notice" role="status">{notice}</p>}
         </aside>
         <StockPanel instrument={selected} tick={selected ? ticks.get(keyOf(selected)) : undefined} />
+        <HeadlinesRail instrument={selected} />
       </main>
       <footer>Research and education only. Not investment advice. Live data from your broker, for personal use.</footer>
     </div>
+  );
+}
+
+type HeadlineTab = "stock" | "market";
+
+function HeadlinesRail({ instrument }: { instrument?: InstrumentRef }) {
+  const [tab, setTab] = useState<HeadlineTab>("stock");
+  const [response, setResponse] = useState<NewsResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (tab === "stock" && !instrument) {
+      setResponse(null);
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    const request = tab === "market"
+      ? fetchMarketNews(controller.signal)
+      : instrument
+        ? fetchInstrumentNews(instrument, controller.signal)
+        : Promise.resolve({ items: [], configured: false });
+    void request
+      .then(setResponse)
+      .catch((cause: unknown) => {
+        if (cause instanceof DOMException && cause.name === "AbortError") return;
+        setResponse(null);
+        setError("Headlines could not be loaded.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [tab, instrument ? keyOf(instrument) : ""]);
+
+  const chooseTab = (next: HeadlineTab) => setTab(next);
+  const emptyMessage = response?.configured === false
+    ? "No news sources are enabled yet."
+    : "No recent headlines.";
+
+  return (
+    <aside class="headline-rail panel" aria-label="Headlines">
+      <div class="rail-header">
+        <h2 class="section-label">Headlines</h2>
+        <div class="rail-tabs" role="tablist" aria-label="Headline source">
+          <button
+            type="button"
+            role="tab"
+            id="headline-tab-stock"
+            aria-controls="headline-panel"
+            aria-selected={tab === "stock"}
+            tabIndex={tab === "stock" ? 0 : -1}
+            onClick={() => chooseTab("stock")}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                chooseTab("market");
+                event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]?.focus();
+              }
+            }}
+          >
+            This stock
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="headline-tab-market"
+            aria-controls="headline-panel"
+            aria-selected={tab === "market"}
+            tabIndex={tab === "market" ? 0 : -1}
+            onClick={() => chooseTab("market")}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                chooseTab("stock");
+                event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[0]?.focus();
+              }
+            }}
+          >
+            Market
+          </button>
+        </div>
+      </div>
+      <div id="headline-panel" role="tabpanel" aria-labelledby={`headline-tab-${tab}`}>
+      {loading ? (
+        <p class="plain-state">Loading headlines…</p>
+      ) : error ? (
+        <p class="plain-state" role="status">{error}</p>
+      ) : !response?.items.length ? (
+        <p class="plain-state">{emptyMessage}</p>
+      ) : (
+        <ol class="headline-list">
+          {response.items.map((item) => <Headline key={`${item.url}:${item.published_at}`} item={item} />)}
+        </ol>
+      )}
+      </div>
+    </aside>
+  );
+}
+
+function Headline({ item }: { item: NewsItem }) {
+  const published = new Date(item.published_at);
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - published.getTime()) / 60_000));
+  const relative = elapsedMinutes < 60
+    ? `${elapsedMinutes}m ago`
+    : elapsedMinutes < 1440
+      ? `${Math.floor(elapsedMinutes / 60)}h ago`
+      : `${Math.floor(elapsedMinutes / 1440)}d ago`;
+  const publisher = item.publisher || new URL(item.url).hostname.replace(/^www\./, "");
+  return (
+    <li class="headline-item">
+      <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>
+      <div class="headline-meta">
+        <span>{publisher}</span>
+        <time title={`${formatISTDateTime(item.published_at)} IST`}>{relative}</time>
+      </div>
+    </li>
   );
 }
