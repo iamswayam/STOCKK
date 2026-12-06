@@ -10,7 +10,7 @@ Live data, honest limits, and an agent that has to show its sources.
 [![CI](https://github.com/iamswayam/STOCKK/actions/workflows/ci.yml/badge.svg)](https://github.com/iamswayam/STOCKK/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-1B1A17?style=flat-square)
 ![Status: pre-release](https://img.shields.io/badge/status-pre--release-9C7A2E?style=flat-square)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-22406A?style=flat-square)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-22406A?style=flat-square)
 ![Frontend: Preact and TypeScript](https://img.shields.io/badge/frontend-Preact%20%2B%20TypeScript-22406A?style=flat-square)
 ![Broker access: read-only](https://img.shields.io/badge/broker-read--only-1B7A4B?style=flat-square)
 
