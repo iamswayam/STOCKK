@@ -6,7 +6,11 @@ export interface SearchResult extends InstrumentRef {
 
 export interface HistoryBar {
   trading_date: string;
+  open: string;
+  high: string;
+  low: string;
   close: string;
+  volume: number;
 }
 
 export interface PriceHistory {
