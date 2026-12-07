@@ -62,12 +62,12 @@ STOCKK is a quiet, fast research terminal for the Indian equity market. It strea
       Each figure carries its source and timestamp as an evidence record. Reports and agents must cite these records.
     </td>
     <td valign="top">
-      <b>Agentic research</b> <sub>(in development)</sub><br>
+      <b>Agentic research</b> <sub>(Available)</sub><br>
       A LangGraph agent that plans, calls the tools above, and answers with citations. Free-tier language models with automatic fallback.
     </td>
     <td valign="top">
       <b>Light by design</b><br>
-      About 16 KB of JavaScript on first load, one typeface, no component kit, and light and dark themes.
+      About 19 KB gzip of app JavaScript on first load, one typeface, no component kit, and light and dark themes.
     </td>
   </tr>
 </table>
@@ -81,13 +81,15 @@ STOCKK is a quiet, fast research terminal for the Indian equity market. It strea
 | Charts | Daily candlesticks with volume, Candles and Line modes, 1M to 5Y ranges | Available |
 | Analysis | Technical indicators with evidence records; fundamentals tab | Available |
 | News | Market and company headlines (GDELT Project), headline and link only | Available |
-| Agents | Research agent on LangGraph, chat panel, cited answers | Backend available; interface in development |
+| Agents | Research agent on LangGraph, chat panel, cited answers | Available |
 | Market data | Index tiles (NIFTY 50, BANK NIFTY, SENSEX) | Planned |
 | Charts | Intraday candles (1 to 60 minutes) | Planned |
 
 ## Agentic research
 
 The agent answers questions such as "is RELIANCE overbought, and how do its fundamentals look?" by calling the same tools the interface uses, then writing findings that point back to evidence.
+
+Read the [agent overview](docs/agents/overview.md) and [roadmap](docs/agents/roadmap.md).
 
 ```mermaid
 flowchart LR
@@ -259,10 +261,7 @@ Work happens on short-lived branches and pull requests. Every pull request must 
 - [x] Symbol search, watchlist and candlestick charts with volume
 - [x] Technical indicators and fundamentals
 - [x] Market and company headlines
-
-**In progress**
-
-- [ ] Research agent on LangGraph, with a chat panel and cited answers
+- [x] Research agent on LangGraph, with a chat panel and cited answers
 
 **Next**
 

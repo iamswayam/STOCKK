@@ -4,6 +4,14 @@ This log records product capabilities in plain English.
 Newest versions appear first; open a feature link for details.
 Limits and missing data are stated rather than hidden.
 
+## v0.12.0 — Ask the agent · 2026-12-07, IST · A2
+
+> The right rail now includes a session Ask panel with cited research answers.
+- Decimal-written comparisons and grouped fundamentals facts make evidence easier to quote accurately.
+- One model decision can run up to three distinct tools concurrently; temporary provider failures cool down for 60 seconds.
+- The panel supports cancellation, evidence details, daily usage, and up to ten in-memory answers per stock.
+- Browser verification uses fixtures only; real model answers were not checked.
+
 ## v0.11.0 — The research agent · 2026-12-06, IST · Stages S6-S7
 
 > The backend can answer instrument research questions with deterministic tools and cited evidence.

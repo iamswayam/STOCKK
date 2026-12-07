@@ -8,3 +8,4 @@ This folder contains architecture, delivery checklists, stack records, and engin
 - [Checklist](./checklist/README.md) — staged v1 delivery plan.
 - [Stack](./stack/README.md) — technologies, purpose, and introduction stage.
 - [Engineering](./engineering/README.md) — contribution and delivery workflow.
+- [Agentic research](./agents/overview.md) — agent workflow and [roadmap](./agents/roadmap.md).
