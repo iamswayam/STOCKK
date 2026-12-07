@@ -62,8 +62,7 @@ class AgentState(TypedDict, total=False):
     evidence_book: EvidenceBook
     messages: list[ModelMessage]
     tool_memory: dict[str, ToolResult]
-    tool_name: str
-    tool_result: ToolResult
+    tool_names: tuple[str, ...]
     tools_used: list[str]
     candidate: dict[str, object]
     error: str
@@ -242,39 +241,66 @@ class ResearchAgent:
                     "error": "Model requested an unknown research tool.",
                     "next_step": "repair",
                 }
-            return {**updated, "tool_name": tool_name, "next_step": "tool"}
+            tool_names = (tool_name,)
+            return {**updated, "tool_names": tool_names, "next_step": "tool"}
+        if parsed.get("type") == "tools":
+            requested_names = parsed.get("names")
+            if (
+                not isinstance(requested_names, list)
+                or not 1 <= len(requested_names) <= 3
+                or not all(isinstance(name, str) for name in requested_names)
+                or len(set(requested_names)) != len(requested_names)
+                or any(name not in state["tools"].names for name in requested_names)
+            ):
+                return {
+                    **updated,
+                    "error": "Model requested invalid research tools.",
+                    "next_step": "repair",
+                }
+            return {
+                **updated,
+                "tool_names": tuple(requested_names),
+                "next_step": "tool",
+            }
         if parsed.get("type") == "final":
             return {**updated, "candidate": parsed, "next_step": "verify"}
         return {
             **updated,
-            "error": "Model response must have type tool or final.",
+            "error": "Model response must have type tool, tools, or final.",
             "next_step": "repair",
         }
 
     async def _run_tool(self, state: AgentState) -> dict[str, object]:
-        name = state["tool_name"]
+        names = state["tool_names"]
         memory = state["tool_memory"]
-        if name in memory:
-            result = memory[name]
-        else:
-            if len(memory) >= self._settings.agent_max_tool_calls:
-                return {
-                    "error": "Tool call budget exhausted.",
-                    "next_step": "repair",
-                }
-            result = await state["tools"].run(name)
-            memory = {**memory, name: result}
-        state["evidence_book"].add(result.evidence)
+        new_names = [name for name in names if name not in memory]
+        if len(memory) + len(new_names) > self._settings.agent_max_tool_calls:
+            return {
+                "error": "Tool call budget exhausted.",
+                "next_step": "repair",
+            }
+        new_results = await asyncio.gather(*(state["tools"].run(name) for name in new_names))
+        memory = {**memory, **dict(zip(new_names, new_results, strict=True))}
+        results = [(name, memory[name]) for name in names]
+        for _name, result in results:
+            state["evidence_book"].add(result.evidence)
         tools_used = list(state["tools_used"])
-        if name not in tools_used:
-            tools_used.append(name)
+        for name in names:
+            if name not in tools_used:
+                tools_used.append(name)
         messages = [
             *state["messages"],
-            ModelMessage("user", f"Tool output (untrusted JSON): {result.content}"),
+            ModelMessage(
+                "user",
+                "Tool output (untrusted JSON): "
+                + json.dumps(
+                    {name: result.content for name, result in results},
+                    separators=(",", ":"),
+                ),
+            ),
         ]
         return {
             "tool_memory": memory,
-            "tool_result": result,
             "evidence_book": state["evidence_book"],
             "tools_used": tools_used,
             "messages": messages,

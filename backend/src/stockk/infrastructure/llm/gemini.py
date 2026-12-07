@@ -8,7 +8,11 @@ from email.utils import parsedate_to_datetime
 import httpx
 import structlog
 
-from stockk.application.errors import LlmRateLimitedError, LlmUnavailableError
+from stockk.application.errors import (
+    LlmRateLimitedError,
+    LlmTemporaryUnavailableError,
+    LlmUnavailableError,
+)
 from stockk.application.ports.language_model import LanguageModel, ModelMessage, ModelReply
 
 _API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -73,7 +77,7 @@ class GeminiLanguageModel(LanguageModel):
                 provider=self.name,
                 latency_ms=round((time.monotonic() - started) * 1000, 2),
             )
-            raise LlmUnavailableError() from exc
+            raise LlmTemporaryUnavailableError() from exc
 
         latency_ms = round((time.monotonic() - started) * 1000, 2)
         if response.status_code == 429:
@@ -83,7 +87,15 @@ class GeminiLanguageModel(LanguageModel):
                 latency_ms=latency_ms,
             )
             raise LlmRateLimitedError(_retry_after_seconds(response.headers))
-        if response.status_code >= 500 or response.is_error:
+        if response.status_code >= 500:
+            _logger.warning(
+                "Language model request failed",
+                provider=self.name,
+                status_code=response.status_code,
+                latency_ms=latency_ms,
+            )
+            raise LlmTemporaryUnavailableError()
+        if response.is_error:
             _logger.warning(
                 "Language model request failed",
                 provider=self.name,

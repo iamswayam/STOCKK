@@ -5,6 +5,7 @@ import {
   type NewsItem,
   type NewsResponse,
 } from "./api";
+import { AgentPanel } from "./AgentPanel";
 import { Search } from "./Search";
 import { StockPanel } from "./StockPanel";
 import { Watchlist } from "./Watchlist";
@@ -160,7 +161,7 @@ export function App() {
           {notice && <p class="notice" role="status">{notice}</p>}
         </aside>
         <StockPanel instrument={selected} tick={selected ? ticks.get(keyOf(selected)) : undefined} />
-        <HeadlinesRail instrument={selected} />
+        <ResearchRail instrument={selected} />
       </main>
       <footer>Research and education only. Not investment advice. Live data from your broker, for personal use.</footer>
     </div>
@@ -168,8 +169,95 @@ export function App() {
 }
 
 type HeadlineTab = "stock" | "market";
+type RailTab = "ask" | "headlines";
+const RAIL_TAB_KEY = "stockk.rail-tab";
 
-function HeadlinesRail({ instrument }: { instrument?: InstrumentRef }) {
+function ResearchRail({ instrument }: { instrument?: InstrumentRef }) {
+  const [tab, setTab] = useState<RailTab>(readRailTab);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(RAIL_TAB_KEY, tab);
+    } catch {
+      return;
+    }
+  }, [tab]);
+
+  return (
+    <aside class="headline-rail panel" aria-label="Research">
+      <div class="rail-primary-tabs" role="tablist" aria-label="Research panel">
+        <button
+          type="button"
+          role="tab"
+          id="rail-tab-ask"
+          aria-controls="rail-panel-ask"
+          aria-selected={tab === "ask"}
+          tabIndex={tab === "ask" ? 0 : -1}
+          data-rail-tab="ask"
+          onClick={() => setTab("ask")}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") {
+              event.preventDefault();
+              setTab("headlines");
+              event.currentTarget.parentElement
+                ?.querySelector<HTMLButtonElement>('[data-rail-tab="headlines"]')
+                ?.focus();
+            }
+          }}
+        >
+          Ask
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="rail-tab-headlines"
+          aria-controls="rail-panel-headlines"
+          aria-selected={tab === "headlines"}
+          tabIndex={tab === "headlines" ? 0 : -1}
+          data-rail-tab="headlines"
+          onClick={() => setTab("headlines")}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              setTab("ask");
+              event.currentTarget.parentElement
+                ?.querySelector<HTMLButtonElement>('[data-rail-tab="ask"]')
+                ?.focus();
+            }
+          }}
+        >
+          Headlines
+        </button>
+      </div>
+      <div
+        id="rail-panel-ask"
+        role="tabpanel"
+        aria-labelledby="rail-tab-ask"
+        hidden={tab !== "ask"}
+      >
+        <AgentPanel active={tab === "ask"} instrument={instrument} />
+      </div>
+      <div
+        id="rail-panel-headlines"
+        role="tabpanel"
+        aria-labelledby="rail-tab-headlines"
+        hidden={tab !== "headlines"}
+      >
+        <HeadlinesPanel instrument={instrument} />
+      </div>
+    </aside>
+  );
+}
+
+function readRailTab(): RailTab {
+  try {
+    return window.sessionStorage.getItem(RAIL_TAB_KEY) === "ask" ? "ask" : "headlines";
+  } catch {
+    return "headlines";
+  }
+}
+
+function HeadlinesPanel({ instrument }: { instrument?: InstrumentRef }) {
   const [tab, setTab] = useState<HeadlineTab>("stock");
   const [response, setResponse] = useState<NewsResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -207,7 +295,7 @@ function HeadlinesRail({ instrument }: { instrument?: InstrumentRef }) {
     : "No recent headlines.";
 
   return (
-    <aside class="headline-rail panel" aria-label="Headlines">
+    <div class="headlines-content">
       <div class="rail-header">
         <h2 class="section-label">Headlines</h2>
         <div class="rail-tabs" role="tablist" aria-label="Headline source">
@@ -270,7 +358,7 @@ function HeadlinesRail({ instrument }: { instrument?: InstrumentRef }) {
           </a>
         </small>
       </footer>
-    </aside>
+    </div>
   );
 }
 

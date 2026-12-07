@@ -100,6 +100,7 @@ def from_indicator(
     as_of: datetime,
     retrieved_at: datetime,
     inputs_description: str,
+    summary: str | None = None,
 ) -> Evidence:
     indicator_name = require_non_empty(name, "name")
     description = require_non_empty(inputs_description, "inputs_description")
@@ -111,7 +112,8 @@ def from_indicator(
         source=source,
         as_of=as_of,
         retrieved_at=retrieved_at,
-        summary=f"{indicator_name} for {instrument.symbol}: {_format_value(metric_value)}.",
+        summary=summary
+        or f"{indicator_name} for {instrument.symbol}: {_format_value(metric_value)}.",
         data=(("inputs", description), ("name", indicator_name), ("value", metric_value)),
     )
 

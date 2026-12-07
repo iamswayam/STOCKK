@@ -42,6 +42,10 @@ class LlmUnavailableError(ExternalServiceUnavailableError):
         super().__init__()
 
 
+class LlmTemporaryUnavailableError(LlmUnavailableError):
+    code: ClassVar[str] = "llm_temporarily_unavailable"
+
+
 class AgentDisabledError(ExternalServiceUnavailableError):
     code: ClassVar[str] = "agent_disabled"
     message: ClassVar[str] = "The research agent is disabled."

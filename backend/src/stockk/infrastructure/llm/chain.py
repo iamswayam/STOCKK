@@ -6,6 +6,7 @@ from math import ceil
 from stockk.application.errors import (
     LlmInputTooLargeError,
     LlmRateLimitedError,
+    LlmTemporaryUnavailableError,
     LlmUnavailableError,
 )
 from stockk.application.ports.language_model import LanguageModel, ModelMessage, ModelReply
@@ -68,6 +69,9 @@ class LanguageModelChain:
                     if exc.retry_after_seconds is not None
                     else _DEFAULT_COOLDOWN_SECONDS
                 )
+                errors.append(exc)
+            except LlmTemporaryUnavailableError as exc:
+                self._cooldowns[name] = time.monotonic() + _DEFAULT_COOLDOWN_SECONDS
                 errors.append(exc)
             except LlmUnavailableError as exc:
                 errors.append(exc)
