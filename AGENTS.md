@@ -21,6 +21,7 @@ The owner is the only author. Be fast, minimal and safe.
 - Free services only. No paid API, no card, no hosting spend.
 - The owner chooses every third-party service, model or provider. Do not pick or sign up for one; propose and wait.
 - Secrets live only in .env. Never commit or log them.
+- Never start the backend to test model features; the model calls use the owner's real keys.
 - Read-only research tool: no order-placement code, ever.
 - Broker data is for personal use only. Never expose the app publicly.
 
