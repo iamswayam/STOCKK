@@ -33,6 +33,23 @@ class Settings(BaseSettings):
     news_http_timeout_seconds: int = Field(default=10, gt=0)
     news_max_items: int = Field(default=50, ge=1, le=50)
     news_user_agent: str = "STOCKK/0.1.0 (+https://github.com/iamswayam/STOCKK)"
+    gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
+    groq_api_key: SecretStr | None = Field(default=None, validation_alias="GROQ_API_KEY")
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", validation_alias="GEMINI_MODEL")
+    groq_model: str = Field(default="openai/gpt-oss-120b", validation_alias="GROQ_MODEL")
+    llm_primary_provider: Literal["gemini", "groq"] = Field(
+        default="gemini", validation_alias="LLM_PRIMARY_PROVIDER"
+    )
+    llm_fallback_provider: Literal["gemini", "groq"] = Field(
+        default="groq", validation_alias="LLM_FALLBACK_PROVIDER"
+    )
+    agent_enabled: bool = True
+    agent_max_model_calls: int = Field(default=4, ge=1)
+    agent_max_tool_calls: int = Field(default=6, ge=1)
+    agent_timeout_seconds: int = Field(default=45, gt=0)
+    gemini_daily_limit: int = Field(default=500, gt=0)
+    groq_daily_limit: int = Field(default=1000, gt=0)
+    agent_cache_seconds: int = Field(default=600, gt=0)
     provider_min_interval_seconds: float = Field(default=1.0, ge=0)
     provider_max_retries: int = Field(default=2, ge=0)
     provider_cooldown_seconds: int = Field(default=60, gt=0)
@@ -60,6 +77,11 @@ class Settings(BaseSettings):
             ):
                 raise ValueError("news feed URLs must use http or https and include a host.")
         return value
+
+    @field_validator("llm_primary_provider", "llm_fallback_provider", mode="before")
+    @classmethod
+    def normalize_llm_provider_name(cls, value: object) -> object:
+        return "gemini" if value == "google" else value
 
     @model_validator(mode="before")
     @classmethod

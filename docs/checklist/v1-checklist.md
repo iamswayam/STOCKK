@@ -54,17 +54,17 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 
 ## S6 — LLM boundary
 
-- [ ] S6.1 Define the application-owned LLM port - _not started_
-- [ ] S6.2 Add request tracing and safe provider configuration - _not started_
-- [ ] S6.3 Add a fallback chain, per-run request budget, and deterministic fake LLM - _not started_
-- [ ] S6.4 Document the LLM adapter and stack choices - _not started_
+- [x] S6.1 Define the application-owned LLM port - _done, 2026-12-06_
+- [x] S6.2 Add request tracing and safe provider configuration - _done, offline-tested 2026-12-06_
+- [x] S6.3 Add a fallback chain, usage limits, and deterministic fake LLM - _done, offline-tested 2026-12-06_
+- [x] S6.4 Document the LLM adapter and stack choices - _done, 2026-12-06_
 
 ## S7 — First research agent
 
-- [ ] S7.1 Build a bounded LangGraph research workflow - _not started_
-- [ ] S7.2 Compute indicators in code and require evidence references; use LLM only for reasoning - _not started_
-- [ ] S7.3 Test grounded answers and insufficient-evidence behavior - _not started_
-- [ ] S7.4 Document the agent state and workflow LLD - _not started_
+- [x] S7.1 Build a bounded LangGraph research workflow - _done, 2026-12-06_
+- [x] S7.2 Compute indicators in code and require evidence references; use LLM only for reasoning - _done, 2026-12-06_
+- [x] S7.3 Test grounded answers and insufficient-evidence behavior - _done, offline-tested 2026-12-06_
+- [x] S7.4 Document the agent state and workflow - _done, 2026-12-06_
 
 ## S8 — Multi-agent supervisor
 

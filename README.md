@@ -81,7 +81,7 @@ STOCKK is a quiet, fast research terminal for the Indian equity market. It strea
 | Charts | Daily candlesticks with volume, Candles and Line modes, 1M to 5Y ranges | Available |
 | Analysis | Technical indicators with evidence records; fundamentals tab | Available |
 | News | Market and company headlines (GDELT Project), headline and link only | Available |
-| Agents | Research agent on LangGraph, chat panel, cited answers | In development |
+| Agents | Research agent on LangGraph, chat panel, cited answers | Backend available; interface in development |
 | Market data | Index tiles (NIFTY 50, BANK NIFTY, SENSEX) | Planned |
 | Charts | Intraday candles (1 to 60 minutes) | Planned |
 

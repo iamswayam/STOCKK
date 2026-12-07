@@ -19,3 +19,4 @@ ADRs capture durable architecture and workflow choices, including the context an
 - [0015 — Newspaper typography](./0015-newspaper-typography.md)
 - [0016 — Candlestick chart](./0016-candlestick-chart.md)
 - [0017 — GDELT headlines index](./0017-gdelt-news-index.md)
+- [0018 — Bounded research agent and language models](./0018-bounded-research-agent.md)

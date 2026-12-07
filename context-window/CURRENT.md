@@ -1,38 +1,31 @@
 # Current Project Snapshot
 
-## Project
-Evidence-driven, read-only research for Indian equity markets.
-
-## Current stage and status
-N1 GDELT headlines are implemented on `feat/n1-gdelt-news`; PR status is tracked on GitHub.
-Kotak remains disabled by default. GDELT market query returned 6/10 relevant headlines; company
-queries were rate-limited during the one-time probe. Browser requests timed out with HTTP 503, so
-live headline items were not verified.
+## Status
+S6/S7 research-agent backend implemented on `feat/a1-research-agent`; PR and CI are pending.
+Broker remains disabled by default. Tests block both model APIs; a prior backend startup unintentionally reached Gemini and Groq.
 
 ## Architecture
-- Domain -> application -> agents / infrastructure / interfaces; bootstrap wires adapters.
-- Market-data history returns daily OHLCV; application limits requested history to five years.
-- Kotak remains isolated in infrastructure and read-only; Yahoo is delayed fallback.
-- Lightweight Charts 5.3.0 is Apache-2.0, lazy-loaded, and displays its attribution and link.
+- Domain -> application -> agents / infrastructure / interfaces; bootstrap composes dependencies.
+- ResearchAgent uses LangGraph; the application owns the LanguageModel port.
+- Market-data history is daily OHLCV; Kotak remains isolated, optional, and read-only.
+- GDELT DOC 2.0 supplies cached, headline-only English/India news.
 
-## What exists
+## Agent
+- Models: Gemini `gemini-3.5-flash-lite`, then Groq `openai/gpt-oss-120b`; direct httpx REST.
+- Routes: `POST /api/v1/agent/ask`, `GET /api/v1/agent/usage`.
+- Tools: quote, price summary, technicals, fundamentals, company news.
+- Limits: 4 model calls, 6 distinct tools, 45 seconds, ~6,000 estimated input tokens.
+- Provider daily ceilings: Gemini 500, Groq 1,000; skip at 90%; same question cache 600 seconds.
+- Findings must cite collected evidence; one repair attempt, then cited-or-degraded response.
+- Tools are subject-bound; no order, trading, buy/sell/hold, or target-price capability.
+
+## Existing product
 Yahoo quotes/history/fundamentals, Decimal technicals, watchlists, tabs, candles, volume, and headlines.
-No LLM, research agent, supervisor, persistence, or portfolio context.
-
-## Key decisions
-Frontend uses Preact, strict TypeScript, one CSS file, and one Source Serif 4 variable font.
-Weight-only latin font is 50.94 KB; optical-size build is 122.36 KB and exceeds the 100 KB cap.
-Desktop is watchlist 320px | main fluid | rail 340px; narrower widths stack panels below 1200px.
-Chart ranges are 1M, 3M, 6M, 1Y, and 5Y; delayed/Yahoo ticks never modify candles.
-Only non-delayed `kotak-neo` ticks update the selected instrument's IST-day candle.
-Headlines use GDELT DOC 2.0, India/English filters, links only, and a 15-minute stale-if-error cache.
-
-## Next step
-Review N1 PR and CI; verify GDELT company relevance again after API rate limiting subsides.
+The frontend remains an interface-in-development for agent research.
 
 ## Pointers
-- Endpoints: `/api/v1/instruments/{exchange}/{symbol}/technicals`, `/fundamentals`, `/news`,
-  `/history`, `/api/v1/news`, `/api/v1/search`, and `/api/v1/stream`.
-- `frontend/src`: App, StockPanel, Watchlist, Search, Chart, chartData, api, stream, theme, styles.
-- Commands: backend `uv run pytest -v -x`; frontend `npm run typecheck`, `npm test`, `npm run build`.
+- Market routes: `/api/v1/instruments/{exchange}/{symbol}/quote`, `/history`, `/technicals`,
+  `/fundamentals`, `/news`; market news `/api/v1/news`; live feed `/api/v1/stream`.
+- Frontend: Preact, strict TypeScript, Source Serif 4, local backend proxy.
+- Validation: backend Ruff, mypy, import-linter, targeted pytest, and full `uv run pytest -q -x`.
 - [Checklist](../docs/checklist/v1-checklist.md) · [Architecture](../docs/architecture/README.md)

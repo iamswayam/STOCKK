@@ -13,6 +13,7 @@ dependencies = [
     "fastapi>=0.165.0",
     "httpx>=0.29.0",
     "kotakneoapi==3.0.13",
+    "langgraph>=1.2.25",
     "pydantic-settings>=2.16.3",
     "pyotp>=2.12.4",
     "requests>=2.34.2",

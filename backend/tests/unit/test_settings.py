@@ -10,6 +10,7 @@ from stockk.core.config import Settings, get_settings
 
 @pytest.fixture(autouse=True)
 def clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     for name in (
         "STOCKK_APP_NAME",
         "STOCKK_ENVIRONMENT",
@@ -25,6 +26,19 @@ def clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "STOCKK_NEWS_HTTP_TIMEOUT_SECONDS",
         "STOCKK_NEWS_MAX_ITEMS",
         "STOCKK_NEWS_USER_AGENT",
+        "STOCKK_AGENT_ENABLED",
+        "STOCKK_AGENT_MAX_MODEL_CALLS",
+        "STOCKK_AGENT_MAX_TOOL_CALLS",
+        "STOCKK_AGENT_TIMEOUT_SECONDS",
+        "STOCKK_GEMINI_DAILY_LIMIT",
+        "STOCKK_GROQ_DAILY_LIMIT",
+        "STOCKK_AGENT_CACHE_SECONDS",
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "GEMINI_MODEL",
+        "GROQ_MODEL",
+        "LLM_PRIMARY_PROVIDER",
+        "LLM_FALLBACK_PROVIDER",
         "STOCKK_PROVIDER_MIN_INTERVAL_SECONDS",
         "STOCKK_PROVIDER_MAX_RETRIES",
         "STOCKK_PROVIDER_COOLDOWN_SECONDS",
@@ -150,6 +164,34 @@ def test_disabled_broker_requires_no_credentials() -> None:
 
     assert settings.broker_enabled is False
     assert settings.kotak_consumer_key is None
+
+
+def test_llm_settings_read_exact_environment_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-secret")
+    monkeypatch.setenv("GROQ_API_KEY", "groq-secret")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-custom")
+    monkeypatch.setenv("GROQ_MODEL", "groq-custom")
+    monkeypatch.setenv("LLM_PRIMARY_PROVIDER", "groq")
+    monkeypatch.setenv("LLM_FALLBACK_PROVIDER", "gemini")
+    monkeypatch.setenv("STOCKK_AGENT_MAX_MODEL_CALLS", "3")
+
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+
+    assert settings.gemini_api_key is not None
+    assert settings.gemini_api_key.get_secret_value() == "gemini-secret"
+    assert settings.groq_api_key is not None
+    assert settings.groq_api_key.get_secret_value() == "groq-secret"
+    assert settings.gemini_model == "gemini-custom"
+    assert settings.groq_model == "groq-custom"
+    assert settings.llm_primary_provider == "groq"
+    assert settings.llm_fallback_provider == "gemini"
+    assert settings.agent_max_model_calls == 3
+
+
+def test_legacy_google_provider_name_maps_to_gemini() -> None:
+    settings = Settings.model_validate({"llm_primary_provider": "google"})
+
+    assert settings.llm_primary_provider == "gemini"
 
 
 def test_enabled_broker_reports_missing_credential_names() -> None:

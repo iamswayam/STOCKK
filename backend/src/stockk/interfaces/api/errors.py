@@ -9,7 +9,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from stockk.application.errors import ExternalServiceUnavailableError, NotFoundError
+from stockk.application.errors import (
+    AgentBusyError,
+    ExternalServiceUnavailableError,
+    LlmUnavailableError,
+    NotFoundError,
+)
 from stockk.domain.errors import DomainError
 
 _VALID_FIELD = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}\Z")
@@ -98,12 +103,27 @@ async def handle_not_found_error(request: Request, exc: Exception) -> JSONRespon
 async def handle_external_service_error(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, ExternalServiceUnavailableError):
         raise TypeError("External-service handler received an unexpected exception.")
+    detail = exc.message
+    if isinstance(exc, LlmUnavailableError) and exc.missing_keys:
+        detail = f"Missing language model API key(s): {', '.join(exc.missing_keys)}."
     return _problem_response(
         request,
         status=503,
         title=HTTPStatus.SERVICE_UNAVAILABLE.phrase,
-        detail=exc.message,
+        detail=detail,
         code=exc.code,
+    )
+
+
+async def handle_agent_busy_error(request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, AgentBusyError):
+        raise TypeError("Agent-busy handler received an unexpected exception.")
+    return _problem_response(
+        request,
+        status=429,
+        title=HTTPStatus.TOO_MANY_REQUESTS.phrase,
+        detail="Agent is busy",
+        code="agent_busy",
     )
 
 
@@ -151,6 +171,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DomainError, handle_domain_error)
     app.add_exception_handler(NotFoundError, handle_not_found_error)
     app.add_exception_handler(ExternalServiceUnavailableError, handle_external_service_error)
+    app.add_exception_handler(AgentBusyError, handle_agent_busy_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
     app.add_exception_handler(StarletteHTTPException, handle_http_error)
     app.add_exception_handler(Exception, handle_unhandled_exception)

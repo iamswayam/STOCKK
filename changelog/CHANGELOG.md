@@ -4,6 +4,13 @@ This log records product capabilities in plain English.
 Newest versions appear first; open a feature link for details.
 Limits and missing data are stated rather than hidden.
 
+## v0.11.0 — The research agent · 2026-12-06, IST · Stages S6-S7
+
+> The backend can answer instrument research questions with deterministic tools and cited evidence.
+- Gemini and Groq use direct REST requests with bounded calls, daily quotas, and memory caching.
+- Invalid citations get one repair attempt; unresolved answers return evidence without findings.
+- The broker stays disabled; no trading tools, advice, or price targets are provided.
+
 ## v0.10.0 — Headlines · 2026-12-05, IST · Stage N1
 
 > GDELT DOC 2.0 now provides India-focused company and market headlines, links only.
