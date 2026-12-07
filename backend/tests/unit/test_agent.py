@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import UTC, date, datetime, tzinfo
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from decimal import Decimal
 from pathlib import Path
 
@@ -10,19 +10,21 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from stockk.agents.prompts import SYSTEM_PROMPT
 from stockk.agents.research_agent import ResearchAgent, _parse_json
 from stockk.agents.tools import ResearchTools
 from stockk.application.errors import (
     AgentTimeoutError,
     LlmInputTooLargeError,
     LlmRateLimitedError,
+    LlmTemporaryUnavailableError,
     LlmUnavailableError,
 )
 from stockk.application.ports.language_model import ModelMessage, ModelReply
 from stockk.application.ports.market_data import Sourced
 from stockk.bootstrap.app import create_app
 from stockk.core.config import Settings
-from stockk.domain.evidence.factories import from_quote
+from stockk.domain.evidence.factories import from_news_item, from_quote
 from stockk.domain.evidence.source import SourceRef
 from stockk.domain.market.fundamentals import FundamentalsSnapshot
 from stockk.domain.market.instrument import Exchange, Instrument
@@ -62,7 +64,11 @@ class FakeMarketData:
 class FakeFundamentals:
     name = "synthetic"
 
+    def __init__(self) -> None:
+        self.calls = 0
+
     async def get_fundamentals(self, instrument: Instrument) -> Sourced[FundamentalsSnapshot]:
+        self.calls += 1
         snapshot = FundamentalsSnapshot(
             instrument,
             NOW,
@@ -83,14 +89,56 @@ class FakeFundamentals:
 class FakeNews:
     name = "synthetic"
 
-    def __init__(self, title: str = "Market update") -> None:
+    def __init__(
+        self,
+        title: str = "Market update",
+        published_at: datetime = NOW,
+    ) -> None:
         self.title = title
+        self.published_at = published_at
+        self.calls = 0
 
     async def get_news(
         self, instrument: Instrument | None, limit: int
     ) -> Sourced[tuple[NewsItem, ...]]:
-        items = (NewsItem(self.title, "https://example.test/news", "Example", NOW, instrument),)
+        self.calls += 1
+        items = (
+            NewsItem(
+                self.title,
+                "https://example.test/news",
+                "Example",
+                self.published_at,
+                instrument,
+            ),
+        )
         return Sourced(items[:limit], SOURCE, NOW, False)
+
+
+class TrendingMarketData(FakeMarketData):
+    def __init__(self, ascending: bool) -> None:
+        super().__init__()
+        self.ascending = ascending
+
+    async def get_price_history(
+        self, instrument: Instrument, start: date, end: date
+    ) -> Sourced[tuple[PriceBar, ...]]:
+        self.history_calls += 1
+        closes = tuple(
+            Decimal(100 + index) if self.ascending else Decimal(320 - index) for index in range(220)
+        )
+        bars = tuple(
+            PriceBar(
+                instrument,
+                date(2026, 1, 1) + timedelta(days=index),
+                close,
+                close + Decimal(2),
+                close - Decimal(2),
+                close,
+                1000,
+            )
+            for index, close in enumerate(closes)
+        )
+        return Sourced(bars, SOURCE, NOW, False)
 
 
 class ScriptedModel:
@@ -138,8 +186,11 @@ def _agent(
     max_tool_calls: int = 6,
     missing_keys: tuple[str, ...] = (),
     timeout_seconds: int = 45,
+    market_data: FakeMarketData | None = None,
+    fundamentals: FakeFundamentals | None = None,
+    news: FakeNews | None = None,
 ) -> tuple[ResearchAgent, FakeMarketData]:
-    market = FakeMarketData()
+    market = market_data or FakeMarketData()
     usage = LlmUsageStore(tmp_path / "usage.sqlite")
     chain = LanguageModelChain(
         providers={model.name: model},
@@ -156,7 +207,14 @@ def _agent(
         agent_timeout_seconds=timeout_seconds,
     )
     return (
-        ResearchAgent(settings, chain, usage, market, FakeFundamentals(), FakeNews()),
+        ResearchAgent(
+            settings,
+            chain,
+            usage,
+            market,
+            fundamentals or FakeFundamentals(),
+            news or FakeNews(),
+        ),
         market,
     )
 
@@ -190,6 +248,100 @@ async def test_graph_runs_tool_then_returns_cited_final(tmp_path: Path) -> None:
     assert result.tools_used == ("quote",)
     assert result.model_calls == 2
     assert market.quote_calls == 1
+
+
+@pytest.mark.anyio
+async def test_multi_tool_decision_runs_tools_once_and_counts_one_decision_call(
+    tmp_path: Path,
+) -> None:
+    news_evidence_id = from_news_item(
+        NewsItem("Market update", "https://example.test/news", "Example", NOW, INSTRUMENT),
+        SOURCE,
+        NOW,
+    ).id
+    model = ScriptedModel(
+        '{"type":"tools","names":["technicals","fundamentals","news"]}',
+        _final(news_evidence_id),
+    )
+    fundamentals = FakeFundamentals()
+    news = FakeNews()
+    market = FakeMarketData()
+    agent, _ = _agent(
+        tmp_path,
+        model,
+        market_data=market,
+        fundamentals=fundamentals,
+        news=news,
+    )
+
+    result = await agent.ask(INSTRUMENT, "Summarize the available evidence")
+
+    assert result.tools_used == ("technicals", "fundamentals", "news")
+    assert result.model_calls == len(model.calls) == 2
+    assert market.history_calls == 1
+    assert fundamentals.calls == 1
+    assert news.calls == 1
+
+
+@pytest.mark.anyio
+async def test_reliance_example_uses_four_calls_for_two_choices_final_and_repair(
+    tmp_path: Path,
+) -> None:
+    instrument = Instrument("RELIANCE", Exchange.NSE, name="Reliance Industries")
+    run_at = datetime(2026, 12, 7, 12, 7, tzinfo=UTC)
+    news = FakeNews(published_at=run_at)
+    news_id = from_news_item(
+        NewsItem("Market update", "https://example.test/news", "Example", run_at, instrument),
+        SOURCE,
+        run_at,
+    ).id
+    valid_final = json.dumps(
+        {
+            "type": "final",
+            "summary": "The collected RELIANCE evidence supports one cited finding.",
+            "findings": [
+                {
+                    "statement": "A recent headline is available.",
+                    "evidence_ids": [news_id],
+                    "confidence": "medium",
+                }
+            ],
+            "limitations": ["The example uses synthetic test providers."],
+        }
+    )
+    model = ScriptedModel(
+        '{"type":"tool","name":"technicals"}',
+        '{"type":"tools","names":["fundamentals","news"]}',
+        _final("ev_0000000000000000"),
+        valid_final,
+    )
+    agent, _ = _agent(tmp_path, model, news=news)
+
+    result = await agent.ask(instrument, "Summarize RELIANCE research data")
+
+    assert result.model_calls == len(model.calls) == 4
+    assert result.tools_used == ("technicals", "fundamentals", "news")
+    assert result.findings[0].evidence_ids == (news_id,)
+    assert "Verification failed:" in model.calls[-1][-1].content
+
+
+@pytest.mark.anyio
+async def test_technicals_emit_computed_decimal_comparisons_for_both_directions() -> None:
+    expected = (
+        (False, "Close ₹101.00 is below SMA20 ₹110.50 (-8.6%)."),
+        (True, "Close ₹319.00 is above SMA20 ₹309.50 (+3.1%)."),
+    )
+
+    for ascending, expected_summary in expected:
+        tools = ResearchTools(
+            INSTRUMENT,
+            TrendingMarketData(ascending),
+            FakeFundamentals(),
+            FakeNews(),
+        )
+        result = await tools.run("technicals")
+        summaries = [item["summary"] for item in json.loads(result.content)["evidence"]]
+        assert expected_summary in summaries
 
 
 @pytest.mark.anyio
@@ -279,11 +431,12 @@ async def test_research_tool_sanitizes_and_limits_news_titles(tmp_path: Path) ->
 
     result = await tools.run("news")
     payload = json.loads(result.content)
-    headline = payload["data"]["headlines"][0]["title"]
+    headline = payload["evidence"][0]["summary"]
 
-    assert len(headline) == 160
+    assert len(headline.split(":", 1)[1].strip()) == 160
     assert "\u0001" not in headline
     assert result.evidence[0].id in result.content
+    assert payload["data"]["headlines"][0]["id"] == result.evidence[0].id
 
 
 @pytest.mark.anyio
@@ -322,6 +475,30 @@ async def test_chain_reports_unavailable_when_all_providers_fail(tmp_path: Path)
 
     with pytest.raises(LlmUnavailableError):
         await chain.complete((ModelMessage("user", "question"),), 20, True)
+
+
+@pytest.mark.anyio
+async def test_chain_cools_down_provider_after_temporary_failure(tmp_path: Path) -> None:
+    primary = ScriptedModel(LlmTemporaryUnavailableError(), "must remain skipped")
+    fallback = ScriptedModel("fallback response", "fallback again")
+    chain = LanguageModelChain(
+        {"primary": primary, "fallback": fallback},
+        ("primary", "fallback"),
+        {"primary": 100, "fallback": 100},
+        LlmUsageStore(tmp_path / "usage.sqlite"),
+    )
+
+    await chain.complete((ModelMessage("user", "question"),), 20, True)
+    result = await chain.complete((ModelMessage("user", "question"),), 20, True)
+
+    assert result.text == "fallback again"
+    assert len(primary.calls) == 1
+    assert len(fallback.calls) == 2
+
+
+def test_system_prompt_forbids_model_computed_comparisons() -> None:
+    assert "Never compare or compute numbers yourself" in SYSTEM_PROMPT
+    assert "If a comparison is not in an evidence summary, do not state it" in SYSTEM_PROMPT
 
 
 @pytest.mark.anyio
