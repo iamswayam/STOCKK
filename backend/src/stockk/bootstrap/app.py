@@ -4,8 +4,10 @@ from typing import cast
 
 from fastapi import FastAPI
 
+from stockk.agents.research_agent import ResearchAgent
 from stockk.application.ports.fundamentals import FundamentalsProvider
 from stockk.application.ports.instrument_directory import InstrumentDirectory
+from stockk.application.ports.language_model import LanguageModel
 from stockk.application.ports.live_feed import LiveFeed
 from stockk.application.ports.market_data import MarketDataProvider
 from stockk.application.ports.news import NewsProvider
@@ -15,8 +17,13 @@ from stockk.bootstrap.market_data import build_market_data
 from stockk.bootstrap.news import build_news
 from stockk.core.config import Settings, get_settings
 from stockk.core.logging import configure_logging
+from stockk.infrastructure.llm.chain import LanguageModelChain
+from stockk.infrastructure.llm.gemini import GeminiLanguageModel
+from stockk.infrastructure.llm.groq import GroqLanguageModel
+from stockk.infrastructure.llm.usage import LlmUsageStore
 from stockk.interfaces.api.errors import register_exception_handlers
 from stockk.interfaces.api.middleware import RequestIDMiddleware
+from stockk.interfaces.api.routers.agent import router as agent_router
 from stockk.interfaces.api.routers.fundamentals_news import (
     router as fundamentals_news_router,
 )
@@ -88,10 +95,43 @@ def create_app(
     app.state.live_feed = configured_live_feed
     app.state.live_quote_hub = live_quote_hub
     app.state.broker_enabled = configured_settings.broker_enabled
+    usage_store = LlmUsageStore(configured_settings.market_data_cache_path)
+    providers: dict[str, LanguageModel] = {}
+    if configured_settings.gemini_api_key is not None:
+        api_key = configured_settings.gemini_api_key.get_secret_value()
+        if api_key.strip():
+            providers["gemini"] = GeminiLanguageModel(api_key, configured_settings.gemini_model)
+    if configured_settings.groq_api_key is not None:
+        api_key = configured_settings.groq_api_key.get_secret_value()
+        if api_key.strip():
+            providers["groq"] = GroqLanguageModel(api_key, configured_settings.groq_model)
+    missing_keys = ("GEMINI_API_KEY", "GROQ_API_KEY") if not providers else ()
+    chain = LanguageModelChain(
+        providers=providers,
+        order=(
+            configured_settings.llm_primary_provider,
+            configured_settings.llm_fallback_provider,
+        ),
+        daily_limits={
+            "gemini": configured_settings.gemini_daily_limit,
+            "groq": configured_settings.groq_daily_limit,
+        },
+        usage=usage_store,
+        missing_keys=missing_keys,
+    )
+    app.state.research_agent = ResearchAgent(
+        configured_settings,
+        chain,
+        usage_store,
+        market_data_provider,
+        fundamentals_provider,
+        news_provider,
+    )
     app.add_middleware(RequestIDMiddleware)
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(market_data_router)
     app.include_router(fundamentals_news_router)
     app.include_router(live_market_router)
+    app.include_router(agent_router)
     return app
