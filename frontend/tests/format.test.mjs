@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { formatAgentUsageLine, parseAgentAnswer, shortenEvidenceId } from "../src/agent.ts";
 import {
   formatCrores,
   formatFractionPercent,
@@ -43,4 +45,28 @@ test("fundamental fractions convert to percentage points", () => {
 
 test("missing metrics render as an em dash", () => {
   assert.equal(formatMetricValue(null), "—");
+});
+
+test("agent answer parser accepts the fixture and rejects missing fields", () => {
+  const fixture = JSON.parse(
+    readFileSync(new URL("./fixtures/agent-answer.json", import.meta.url), "utf8"),
+  );
+  assert.equal(parseAgentAnswer(fixture)?.summary, "RELIANCE is not overbought.");
+  assert.equal(parseAgentAnswer({ summary: fixture.summary }), null);
+});
+
+test("evidence chips use the first six id characters", () => {
+  assert.equal(shortenEvidenceId("ev_c8fcbd2ad6816ada"), "ev_c8f");
+});
+
+test("agent usage footer formats both daily provider limits", () => {
+  assert.equal(
+    formatAgentUsageLine({
+      providers: {
+        gemini: { requests: 4, input_tokens: 20, output_tokens: 12, limit: 500, remaining: 496 },
+        groq: { requests: 2, input_tokens: 10, output_tokens: 8, limit: 1000, remaining: 998 },
+      },
+    }),
+    "AI requests today: gemini 4 / 500 · groq 2 / 1000",
+  );
 });

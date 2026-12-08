@@ -105,3 +105,9 @@ Complete only the current stage. Each task should be evidenced in its pull reque
 ## N1 — GDELT news index
 
 - [x] N1.1 Add terms-approved GDELT headlines, source selection, cache/throttle safeguards, and rail attribution - _done, 2026-12-05_
+
+## A2 — Agent accuracy and Ask panel
+
+- [x] A2.1 Write checked comparisons into evidence and support concurrent multi-tool decisions - _done, 2026-12-07_
+- [x] A2.2 Add the session Ask panel with cited answers, controls, and usage display - _implemented; normal fixture checked at 1400/390 light/dark, degraded/429/503 at 390 dark; 8-second fixture not verified, 2026-12-07_
+- [x] A2.3 Document the agent flow, budgets, code map, and roadmap - _done, 2026-12-07_

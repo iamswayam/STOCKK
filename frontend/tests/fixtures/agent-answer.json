@@ -1,0 +1,27 @@
+{
+  "summary": "RELIANCE is not overbought.",
+  "findings": [
+    {
+      "statement": "RSI14 is 53.34 (neutral).",
+      "confidence": "high",
+      "evidence_ids": ["ev_c8fcbd2ad6816ada"]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev_c8fcbd2ad6816ada",
+      "kind": "INDICATOR",
+      "summary": "RSI14 is 53.34 (neutral).",
+      "source_provider": "yfinance",
+      "as_of": "2026-12-07T00:00:00Z",
+      "retrieved_at": "2026-12-07T12:07:07Z"
+    }
+  ],
+  "tools_used": ["technicals"],
+  "model_calls": 3,
+  "providers_used": ["gemini", "groq"],
+  "limitations": ["Technical indicators are end-of-day values."],
+  "degraded": false,
+  "from_cache": false,
+  "disclaimer": "Research aid, not investment advice."
+}
