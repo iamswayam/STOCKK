@@ -115,5 +115,5 @@ has independent HTTP timeouts and never affects Yahoo readiness or request state
 
 All feed candidates were fetched once and terms pages checked on 2026-12-03. None is enabled by
 default: Mint prohibits automated access; Moneycontrol terms were unavailable; The Hindu and
-Economic Times terms pages returned 404; Google News robots rules disallow `/rss`. Details and
-URLs are listed in [the provider feed register](../../stack/providers/news-feeds.md).
+Economic Times terms pages returned 404; Google News robots rules disallow `/rss`. See the
+[consolidated technology and provider notes](../../stack.md).

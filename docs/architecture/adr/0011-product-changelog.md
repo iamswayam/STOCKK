@@ -1,5 +1,7 @@
 # ADR 0011: Product changelog
 
+Superseded by ADR 0019.
+
 ## Status
 
 Accepted
@@ -12,8 +14,7 @@ unverified behavior.
 
 ## Decision
 
-- Keep a single newest-first product changelog and concise feature pages under a dedicated top-level
-  `changelog/` folder.
+- Keep a single newest-first product changelog in the root `CHANGELOG.md` with concise feature pages.
 - Use `vMAJOR.MINOR.PATCH`; before 1.0, the minor number identifies the stage, and the first complete
   v1 release is `v1.0.0`. A between-stage fix increments the patch number.
 - Write in plain English from repository evidence, link every changelog bullet to a feature page,

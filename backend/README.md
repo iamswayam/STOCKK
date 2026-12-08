@@ -117,7 +117,7 @@ uv run ruff format --check ../scripts
 uv run mypy src tests
 uv run mypy ../scripts/hooks/check_commit_message.py
 uv run lint-imports
-uv run pytest --cov
+uv run pytest -q -x
 ```
 
 Before opening a pull request, run all checks above. CI runs the same gates and reports them through the required `ci-gate` status check.

@@ -37,13 +37,10 @@ The owner is the only author. Be fast, minimal and safe.
 - Test only logic that can silently produce wrong money or data: parsing, mapping, formatting, cache expiry, evidence rules.
 - About 15 tests per task. No coverage target. Never add tests just to raise a number.
 
-## Docs (small on purpose; write them at the end, max 10 minutes)
-- Tick the checklist lines.
-- Rewrite context-window/CURRENT.md (max 40 lines).
-- Add one block to changelog/CHANGELOG.md (max 10 lines, plain English) when the product changed.
-- ADR only when a real decision was made (max 40 lines).
-- Update a README only if run instructions changed. No per-folder READMEs. No per-feature pages.
-- A per-task log in context-window/log/ is optional (max 15 lines).
+## Docs
+- Add one plain-English block (max 10 lines) to root `CHANGELOG.md` per release; keep backend and frontend versions matched.
+- Rewrite `context-window/CURRENT.md` each task (max 40 lines); ADRs only for real decisions (max 40 lines).
+- Update a README only if run instructions changed. No feature pages, per-task logs, or new per-folder READMEs.
 
 ## Final report (max 15 lines)
 What works, what was cut, what still fails, what the owner must decide.

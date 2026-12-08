@@ -243,7 +243,7 @@ STOCKK/
 ├── backend/          FastAPI service: domain, application, agents, infrastructure, interfaces
 ├── frontend/         Preact terminal interface
 ├── docs/             Architecture notes, decision records and the project checklist
-├── changelog/        Plain-English release history
+├── CHANGELOG.md      Plain-English release history
 ├── context-window/   Running project notes
 ├── scripts/          Repository tooling
 └── AGENTS.md         Working rules for contributors and tools
@@ -271,7 +271,7 @@ Work happens on short-lived branches and pull requests. Every pull request must 
 - [ ] Supervisor with technical, fundamental and news analysts
 - [ ] Saved research and portfolio context
 
-The full history is in the [changelog](changelog/CHANGELOG.md), and decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr).
+The full history is in the [changelog](CHANGELOG.md), and decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr).
 
 ## Safety and data
 
