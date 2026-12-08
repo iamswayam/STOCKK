@@ -43,6 +43,25 @@ def test_scrip_master_search_orders_exact_prefix_then_name(tmp_path: Path) -> No
     assert [instrument.symbol for instrument in name] == ["TCS"]
 
 
+def test_scrip_master_loads_cached_files_on_first_use(tmp_path: Path) -> None:
+    directory = KotakScripMaster(tmp_path)
+    (tmp_path / "nse_cm-2026-12-03.csv").write_text(
+        "pSymbol,pExchSeg,pTrdSymbol,pSymbolName,pCompanyName,pIsin\n"
+        "11536,nse_cm,RELIANCE-EQ,RELIANCE,Reliance Industries,INE002A01018\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "bse_cm-2026-12-03.csv").write_text(
+        "pSymbol,pExchSeg,pTrdSymbol,pSymbolName,pCompanyName,pIsin\n"
+        "500325,bse_cm,RELIANCE-EQ,RELIANCE,Reliance Industries,INE002A01018\n",
+        encoding="utf-8",
+    )
+
+    assert [item.exchange for item in directory.search("reliance", 4)] == [
+        Exchange.BSE,
+        Exchange.NSE,
+    ]
+
+
 @pytest.mark.parametrize("wrapped", [False, True])
 def test_scrip_master_refresh_accepts_sdk_payload_shapes(
     tmp_path: Path,
