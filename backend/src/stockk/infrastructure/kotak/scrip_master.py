@@ -39,21 +39,24 @@ class KotakScripMaster:
         self._records: tuple[_Scrip, ...] = ()
         self._by_key: dict[str, _Scrip] = {}
         self._by_token: dict[tuple[str, str], Instrument] = {}
-        self.load_cached()
+        self._loaded = False
 
     def load_cached(self) -> None:
         for segment in _EXCHANGE_SEGMENTS.values():
             candidates = sorted(self._cache_path.glob(f"{segment}-*.csv"), reverse=True)
             if not candidates:
+                self._loaded = True
                 return
             latest = candidates[0]
             if not latest.is_file():
+                self._loaded = True
                 return
         records: list[_Scrip] = []
         for segment in _EXCHANGE_SEGMENTS.values():
             candidates = sorted(self._cache_path.glob(f"{segment}-*.csv"), reverse=True)
             records.extend(self._parse(candidates[0].read_text(encoding="utf-8-sig"), segment))
         self._set_records(records)
+        self._loaded = True
 
     def refresh_if_needed(self, client: object) -> None:
         date_key = datetime.now(_IST).date().isoformat()
@@ -68,6 +71,7 @@ class KotakScripMaster:
                 for scrip in self._parse(path.read_text(encoding="utf-8-sig"), segment)
             ]
             self._set_records(records)
+            self._loaded = True
             return
 
         response = client.scrip_master()  # type: ignore[attr-defined]
@@ -129,8 +133,10 @@ class KotakScripMaster:
             temporary.write_text(text, encoding="utf-8")
             temporary.replace(path)
         self._set_records(records)
+        self._loaded = True
 
     def search(self, query: str, limit: int) -> tuple[Instrument, ...]:
+        self._ensure_loaded()
         if not self._records:
             raise ExternalServiceUnavailableError()
         normalized = query.strip().casefold()
@@ -161,13 +167,19 @@ class KotakScripMaster:
         return tuple(result[3] for result in ranked[:limit])
 
     def token_for(self, instrument: Instrument) -> tuple[str, str]:
+        self._ensure_loaded()
         record = self._by_key.get(instrument.key)
         if record is None:
             raise ValueError("Instrument is not present in the Kotak scrip master.")
         return record.segment, record.token
 
     def instrument_for_token(self, segment: str, token: str) -> Instrument | None:
+        self._ensure_loaded()
         return self._by_token.get((segment, token))
+
+    def _ensure_loaded(self) -> None:
+        if not self._loaded:
+            self.load_cached()
 
     def _set_records(self, records: list[_Scrip]) -> None:
         by_key = {record.instrument.key: record for record in records}

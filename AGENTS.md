@@ -10,7 +10,9 @@ The owner is the only author. Be fast, minimal and safe.
 ## Git
 - Never commit to main. One branch per task. Conventional Commits with plain messages.
 - No AI names, "Co-authored-by", or tool credits anywhere (commits, PRs, code, docs).
-- Open a PR. Never merge it.
+- Shipping rule: when work is done, run `git push -u origin <branch>`, then stop.
+- Never run `gh pr create/list/view/checks`, `gh run watch`, `gh api`, or any PR tool; do not open, poll, retry, or validate a PR or CI.
+- Final report: print `https://github.com/iamswayam/STOCKK/pull/new/<branch>` and a PR summary of at most 8 lines. The owner opens the PR.
 
 ## Boundaries (backend)
 - domain -> application -> agents / infrastructure / interfaces. bootstrap wires everything.
